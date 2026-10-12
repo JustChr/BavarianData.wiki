@@ -12,9 +12,10 @@ BMW never sends a kWh counter, so the integration integrates the live charging
 power over time into two sensors per vehicle:
 
 - **Charged Energy (Total)** — a monotonic kWh counter
-  (`device_class: energy` / `state_class: total_increasing`). Add it to the
-  **Energy dashboard** as an "individual device" to see and cost your car's
-  charging alongside the rest of the house.
+  (`device_class: energy` / `state_class: total_increasing`). It counts every
+  charge, at home or not. For the **Energy dashboard**, use the
+  [charging energy at home](Feature-Energy-and-Statistics#adding-to-the-energy-dashboard)
+  series instead.
 - **Charged Energy (Session)** — resets at the start of every session.
 
 Both work on any vehicle that streams charging power.
@@ -120,6 +121,16 @@ With **Configure → Solar & energy sources** set up, every charge also records
 how much of its energy came off your roof, out of your house battery, and off
 the grid — in grid-side kWh, the side your house meters measure.
 
+This only applies to **charges at home**. At a public charger, at work or at any
+other place the car reports outside your Home zone, your house sensors say
+nothing about what went into the car, so such a charge records no mix. The same
+goes for the cost: your tariff is your home price, so a charge elsewhere gets no
+cost from it. Its energy still counts everywhere. If BMW billed the charge
+itself, [importing BMW's history](#importing-past-charges-from-bmw) adds that
+cost. A car that reports no position at all is treated as at home, as before.
+Charges recorded before v0.9.18 that got your home mix or tariff away from home
+are cleared the next time Home Assistant starts.
+
 The card shows a **☀ 62 % solar** tag on the session row and the full breakdown
 when you expand it; the month's share rides as attributes (`solar_percent`,
 `energy_mix`) on the **Charging energy this month** sensor, and the export and
@@ -184,8 +195,10 @@ You then get, per vehicle:
 - **Charging Cost (This Month)** and **Charging Cost (Last Session)** — once a
   price source is set.
 - **Charging Cost per 100 km** — additionally needs the odometer (Vehicle status
-  cluster) and two sessions to measure a distance between. Not on a plug-in
-  hybrid, whose odometer also counts the kilometers driven on fuel
+  cluster) and two sessions to measure a distance between. Every charge in the
+  month must have a cost: the distance covers every kilometer, so a charge
+  away from home, which has no cost, leaves the month without one. Not on a
+  plug-in hybrid, whose odometer also counts the kilometers driven on fuel
   ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
 
 ## Grid energy vs. battery energy
@@ -208,7 +221,8 @@ delivered. Two ways to reconcile:
   you don't need it: the loss becomes measured.
 
 A session charged while the price was briefly unknown is flagged `partial`
-rather than silently understated.
+rather than silently understated. The month's cost is flagged `partial` too
+when it leaves out a charge with no cost at all, such as one away from home.
 
 ## Importing past charges from BMW
 
