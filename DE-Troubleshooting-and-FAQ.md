@@ -170,6 +170,11 @@ ein Fahrzeug bereits hat oder dessen Abruf BMW abgelehnt hat, ruft
 **Konfigurieren → Fahrzeug-Basisdaten abrufen** auf — das deckt alle Fahrzeuge
 des Eintrags ab.
 
+Derselbe Aufruf verrät der Integration auch den Antrieb und auf welcher Seite
+der Fahrer sitzt. Ohne ihn zeichnet die Karte bei einem Rechtslenker die Türen
+auf der falschen Seite. Ab **v0.9.18** hinterlässt ein fehlgeschlagener Aufruf
+eine Warnung im Log (`basic data request failed`) mit BMWs Statuscode.
+
 Die gestreamten Felder sind eine eigene Sache: BMWs Datenauswahl gilt je
 Fahrzeug und nur im Portal. Kreuze die Felder des neuen Autos über
 **Konfigurieren → Gestreamte Daten auswählen** an. Siehe
@@ -261,6 +266,7 @@ Konto stammen — was zählt, weil BMW pro Konto nur einen laufenden Stream erla
 | Verbindungsverlauf mit MQTT-`rc`-Codes | Autorisierungsfehler und ein anderer Client, der den einzigen Stream belegt. |
 | Bootstrap-Zustand und deine Optionen | Eine nie abgeschlossene Einrichtung; eine Einstellung, die nicht ist, was du dachtest. |
 | Modell und Antrieb des Autos | Welches Overview die Karte zeichnen soll und welche reinen E-Entitäten es geben darf. |
+| Wie das Auto meldet, seit dem letzten Neustart (nur Zählungen, keine Werte) | Ob der Ladestand gestreamt wird oder nur mit einem Abruf kommt, ob das Auto während der Fahrt meldet oder einmal nach dem Parken, und welche Felder unverändert wiederkommen. |
 
 ## Debug-Protokollierung
 
