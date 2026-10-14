@@ -15,7 +15,7 @@ Konto erlaubt und ein Neuladen mit dem Wiederverbinden kollidieren könnte.
 ## Das Menü Konfigurieren
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-menu.png" alt="Optionsmenü von BavarianData mit allen Aktionen, von Choose streamed data bis Debug logging" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-menu.png?v=2026-10-14" alt="Optionsmenü von BavarianData mit allen Aktionen, von Choose streamed data bis Debug logging" width="460" />
 </p>
 
 Die Menüeinträge unten sind so geschrieben, wie sie in der deutschen Oberfläche
@@ -39,6 +39,7 @@ erscheinen (der Screenshot zeigt die englische).
 | **Solar & Energiequellen** | Einstellungen | Woher die Energie jeder Ladung kam: PV, Hausspeicher, Netz — unten. |
 | **evcc-/Wallbox-Brücke** | Einstellungen | Den Live-Zustand des Autos für eine Ladesteuerung per MQTT veröffentlichen — unten. |
 | **Fahrten** | Einstellungen | Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Adressauflösung und Routenaufzeichnung — unten. |
+| **Kilometerkontingent** | Einstellungen | Ein Leasing oder eine jährliche Kilometergrenze pro Auto — unten. |
 | **Debug-Protokollierung** | Einstellungen | Schalter für ausführliche Protokollierung — unten. |
 
 ⚡ = verbraucht eine (oder mehrere) deiner [50 Anfragen / 24 h](DE-Feature-API-Quota).
@@ -235,6 +236,39 @@ Mit nur einem Auto gibt es keine Fahrzeugabfrage.
 | **Route aufzeichnen** | an/aus | Standardmäßig aus. Wenn an, speichert jede neue Fahrt ihre GPS-Spur — Koordinaten entlang der Fahrt, jeweils mit Zeitpunkt (`[lat, lon, t]`, `t` = Sekunden seit Start) —, damit eine Karte die Route zeichnen und abspielen kann. Die einzige Einstellung, die rohe Koordinaten dauerhaft speichert, deine genauen Start- und Zielpunkte eingeschlossen. Über `get_trips` abrufbar; nie im Export. |
 | **Handy** / **Handy ist im Auto** | `device_tracker` / Binärsensor | Nur auf dem Folgebildschirm **Route vom Handy**, der für ein Auto mit **Berichte am Fahrtende** und eingeschalteter **Route aufzeichnen** erscheint. Die Positionen des Handys zeichnen die Route der Fahrt; Strecke und Zeiten bleiben die des Autos. Schaltet der Sensor ein, markiert das den Start der Fahrt. Siehe [Fahrten](DE-Feature-Trips#die-route-vom-handy). |
 | **Fahrt-Diagnoseaufzeichnung** | an/aus | Standardmäßig aus. Eine Fehlersuche-Hilfe zur Verbesserung der Fahrterkennung: protokolliert die rohe Grundlage (jeden GPS-Punkt mit Takt und Verzögerung, den Ablauf des Schließ-Timers, vollständige Segment-Batches, einen Strom aller Deskriptoren pro Nachricht und eine Nachbetrachtung pro Fahrt) unter den Kennungen `[trip.*]` und schreibt `bavariandata_trip_capture.ndjson` in deinen Konfigurationsordner. Unabhängig von der **Debug-Protokollierung**. Sehr ausführlich und enthält GPS/FIN — für eine Testfahrt ein- und danach wieder ausschalten. Siehe [Fehlerbehebung](DE-Troubleshooting-and-FAQ#capturing-a-drive-for-trip-detection). |
+
+## Kilometerkontingent
+
+<a id="mileage-allowance"></a>
+
+Maske: **Konfigurieren → Kilometerkontingent**. Was die Werte bedeuten, steht
+unter [Kilometer & Kontingent](DE-Feature-Mileage).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-mileage-allowance.png" alt="Kilometerkontingent: None, Lease or financing oder Yearly limit (e.g. insurance), mit einem Next-Knopf" width="460" />
+</p>
+
+Die erste Maske fragt, welche Art Grenze das Auto hat: **Keins**, **Leasing oder
+Finanzierung** oder **Jahresgrenze (z. B. Versicherung)**. **Weiter** öffnet das
+Formular dieser Art; **Keins** entfernt das Kontingent des Autos. Das Kontingent
+gehört immer dem Auto selbst: Bei mehreren Autos kommt zuerst die Fahrzeugfrage,
+und ein später hinzugefügtes Auto beginnt ohne. Es gilt sofort, in der Karte und
+im Sensor.
+
+| Option | Werte | Bedeutung |
+| --- | --- | --- |
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-mileage-lease.png" alt="Leasing oder Finanzierung: Beginn, Ende, Kilometer pro Jahr und Kilometerstand bei Beginn, ausgefüllt für ein dreijähriges Leasing mit 15.000 km im Jahr" width="460" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-mileage-yearly.png" alt="Jahresgrenze: der Tag, an dem das Jahr beginnt, die Kilometer pro Jahr und der Kilometerstand an dem Tag" width="460" />
+</p>
+
+| **Beginn** / **Jahr beginnt am** | Datum | Der Tag, an dem das Leasing begann, oder der erste Tag deines Versicherungsjahres (eine Jahresgrenze beginnt jedes Jahr an diesem Tag neu). |
+| **Ende** | Datum | Nur Leasing: der Tag der Rückgabe. Muss nach dem Beginn liegen. |
+| **Kilometer pro Jahr** | km (mi bei US-Einheiten) | Aus Vertrag oder Police. Das Gesamtkontingent eines Leasings ist dieser Wert mal die Laufzeit. |
+| **Kilometerstand bei Beginn** / **Kilometerstand an dem Tag** | km (mi) | Der Stand am Starttag, aus dem Übergabeprotokoll. Vorbelegt mit dem heutigen Stand, solange keiner gespeichert ist; bei einer Jahresgrenze der Stand am letzten Jahresbeginn. |
 
 ## Debug-Protokollierung
 

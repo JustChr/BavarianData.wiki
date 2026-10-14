@@ -69,6 +69,7 @@ passend).
 | **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ladeziel des Autos erreicht, berechnet aus dem [Wallbox-Zähler](DE-Feature-evcc-and-Wallbox-Bridge#time-to-the-charge-target). `0`, wenn nicht geladen wird; unbekannt unterwegs, in den ersten Minuten einer Ladung und während eine PV-Ladung pausiert. Nur mit verknüpftem Wallbox-Zähler. |
 | **Stream-Verbindungsstatus** | Diagnose: Zustand der MQTT-Verbindung. |
 | **Letzte empfangene Nachricht** | Diagnose: Zeitstempel der letzten Stream-Nachricht. |
+| **Kilometerkontingent-Saldo** | **Standardmäßig deaktiviert**: wie weit das Auto unter (+) oder über (−) dem Plan seines [Kilometerkontingents](DE-Feature-Mileage) liegt, in km, mit gefahren, verbleibend und erwartetem Ende als Attributen. Unbekannt ohne Kontingent. |
 | **Letzte Fahrzeugmeldung** | Diagnose, **standardmäßig deaktiviert**: wann das Auto zuletzt seinen Kilometerstand gemeldet hat, nach der Uhr des Autos. Weicht von *Letzte empfangene Nachricht* ab, wenn ein Auto ohne Empfang geparkt war und verspätet meldet. |
 | **Letzter Telematik-API-Aufruf** | Diagnose: Zeitstempel des letzten REST-Aufrufs. |
 
@@ -142,6 +143,41 @@ Entitäten* beide aktivieren und warten, bis Home Assistant die Integration neu
 lädt. Sie folgen dem Stream, Breite und Länge als getrennte Nachrichten, wie der
 Tracker. Brauchst du sie nur für eine andere Integration, nimm sie vom Recorder
 aus.
+
+## Servicekalender
+
+<a id="service-calendar"></a>
+
+Jedes Auto bekommt einen **Servicekalender**: die Serviceumfänge, die das Auto
+verfolgt (Bremsflüssigkeit, Fahrzeug-Check, gesetzliche Hauptuntersuchung, …),
+als ganztägige Termine im Kalender von Home Assistant und auf jeder
+Kalenderkarte. Er ist **standardmäßig deaktiviert**; aktivieren unter
+*Einstellungen → Geräte & Dienste → BavarianData → dein Auto → deaktivierte
+Entitäten*. Er kostet kein Kontingent: Die Einträge kommen mit dem täglichen
+Datenabruf.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-service-calendar.png" alt="Die Kalenderkarte von Home Assistant in der Listenansicht: Bremsflüssigkeit und Fahrzeug-Check als ganztägige Termine am 1. Oktober 2027" width="400" />
+</p>
+
+- BMW nennt einen **Monat**, keinen Tag. Jeder Eintrag ist deshalb ein Termin am
+  **1.** dieses Monats, beschrieben als „Fällig bis Ende Oktober 2027“. Verschiebt
+  BMW das Datum, wandert der Termin mit.
+- Ein Eintrag, für den nur eine **Strecke** übrig ist (bei manchen Autos der
+  Ölservice), landet dort, wo deine eigene Fahrleistung ihn hinlegt: Reststrecke
+  geteilt durch deine durchschnittlichen Kilometer pro Tag der letzten 90 Tage.
+  Der Termin sagt dazu, dass er geschätzt ist. Solange BavarianData keine vier
+  Wochen Kilometerstände gesehen hat, bekommt so ein Eintrag kein Datum statt
+  eines geratenen. Die Kilometerstände kommen zuerst aus deinem Ladeverlauf,
+  daher haben die meisten Installationen schon am Tag des Updates ein Tempo.
+- Meldet BMW einen Eintrag als bald fällig oder überfällig, steht das im Titel.
+- Ein Auto mit einem Leasing unter [Kilometerkontingent](DE-Feature-Mileage)
+  bekommt zusätzlich seinen **Rückgabetag** als Termin.
+- Die Texte folgen der Sprache von Home Assistant, Strecken seinem
+  Einheitensystem.
+
+Dieselben Einträge stehen auch im Attribut `items` des Sensors **Condition Based
+Service**, falls du sie lieber per Template verwendest.
 
 ## Welche Verriegelungs-Entität verwenden
 
