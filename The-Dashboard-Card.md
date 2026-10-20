@@ -105,9 +105,11 @@ while the car charges at home with a wallbox meter bound, and BMW's anywhere
 else. Outside a charge it is labelled *Charge time*, and it is hidden when that
 time is 0.
 
-A car that sends high-voltage battery data *and* fuel data is a plug-in hybrid;
-fuel data alone makes it petrol or diesel. Some petrol cars stream an EV charge
-target anyway, so that never makes a car look electric.
+BMW's basic data decides first: it names the drivetrain as electric, plug-in
+hybrid or combustion. Without it, a car that sends high-voltage battery data *and*
+fuel data is a plug-in hybrid; fuel data alone makes it petrol or diesel. Some
+petrol cars stream an EV charge target anyway, so that never makes a car look
+electric. A petrol car that streams no tank at all rings its range instead.
 
 A car that has only just been set up has proved nothing yet, and keeps the
 electric layout until it does. But a car that has been talking for a while and
@@ -122,6 +124,12 @@ and nothing about charging. If your car lands there and you know better, set
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/wattfried-car.png" alt="Overview card showing a BMW i5 with charge level, range, charging status and odometer" width="360" />
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-phev.png" alt="Overview of a plug-in hybrid: the charge ring with electric range and charging status beside it, then tiles for the tank, total range, charge target, plug and odometer" width="260" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-ice.png" alt="Overview of a petrol car: the tank level in the ring, the remaining range and the liters in the tank beside it, the odometer below" width="260" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-bare.png" alt="Overview of a car that proved neither drivetrain: its range in a gray ring and the odometer beside it, nothing about charging" width="260" />
+</p>
+
 ```yaml
 type: custom:bavariandata-card
 ```
@@ -133,10 +141,10 @@ type: custom:bavariandata-card
 drivetrain: ice   # bev · phev · ice — omit to auto-detect
 ```
 
-The charging, battery-health and efficiency views are built on charging data. On
-a petrol or diesel car they say so — *Nothing to show for this car* — rather than
-sitting empty as if something were broken. If that car does plug in, set
-**Drivetrain**.
+The charging and efficiency views are built on charging data, so on a petrol or
+diesel car they show the [Fuel view](#fuel-view-fuel) instead. Battery health says
+*Nothing to show for this car* rather than sitting empty as if something were
+broken. If that car does plug in, set **Drivetrain**.
 
 While a drive is under way, a **Trip in progress** badge appears at the bottom of
 the vehicle image with the distance and minutes so far; tap it for the full
@@ -177,12 +185,22 @@ sessions still list with their energy. A session charged without GPS is badged
 *Home · assumed*, and one priced while the tariff was briefly unknown is tagged
 *partial price*.
 
+**Places.** A **Sessions | Places** switch at the top shows, instead of the
+month's sessions, every place the car has charged at: visits, AC or DC, the
+average power and the typical stop. Tap a place for its best visit, minutes per
+10 %, preconditioned vs. not, and the power curves of its latest visits on top of
+each other. With **Remember charging locations** on, a map shows where the places
+are. Places span the whole history, so the month control isn't shown there
+([see Charging places](Feature-Charging-History-and-Cost#charging-places)).
+
 With **Configure → Solar & energy sources** set up, a session that could be
 attributed also carries a **☀ 62 % solar** tag, and expanding it adds an
 *Energy source* line with the kWh per source
 ([see Where the energy came from](Feature-Charging-History-and-Cost)). Sessions
 recorded before those sensors were configured simply have no tag — the card
-never shows a 0 % that would really mean "not measured".
+never shows a 0 % that would really mean "not measured". A charge with no solar
+in it (a night charge) has no tag either; its breakdown still says where the
+energy came from.
 
 ---
 
@@ -227,8 +245,11 @@ side of the charger and the window it came from, the measured charging loss wher
 a grid figure exists, the usable capacity it divided into, your cost per 100 km
 with the month's solar share, and a bar chart of consumption by calendar month —
 the seasonal story, since winter consumption is routinely a third above summer.
-On a plug-in hybrid it explains instead why there is no consumption or range to
-show ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
+On a plug-in hybrid there is no consumption or range from the charging history
+([why](Feature-Efficiency-and-Range#plug-in-hybrids)); it shows BMW's own lifetime
+figures instead — electric consumption with the engine off, the share driven
+electrically, fuel per 100 km — where the car sends them, and otherwise explains
+why it is empty.
 
 Everything is measured from the charging ledger — two charges bracket a distance
 and the energy that went into it — so it spends **no API quota** and never
@@ -264,6 +285,41 @@ end, and where the current pace lands. Without one, a line says where to add it.
 Everything comes from the car's daily odometer readings, so it spends **no API
 quota** and works for every drivetrain. Distances follow the car's odometer unit
 (km or mi).
+
+---
+
+## Fuel (`view: fuel`)
+
+A petrol, diesel or plug-in hybrid car's refuels and what it burns between them.
+On a petrol or diesel car the charging and efficiency views show this too.
+
+```yaml
+type: custom:bavariandata-card
+view: fuel
+```
+
+It shows the tank now (liters or percent, with the range), the average
+consumption over the last 12 months, the distance and fuel since the last refuel,
+and BMW's own lifetime figure where the car sends its OBFCM counters. Below them,
+every refuel: when, the odometer, how much went in, and the consumption over the
+stretch it closed.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-fuel.png" alt="Fuel card: the tank now in liters and percent, the 12-month average of 7.1 l/100 km, the distance and consumption since refueling, and the list of refuels, each with the odometer, the consumption over the stretch it closed and the liters added" width="360" />
+</p>
+
+There is no pump receipt to read, so a refuel is recognised by the tank itself:
+a rise of at least 5 L (8 % on a car that only streams a percentage) while the
+car stands still. Between two refuels, what the tank lost over the odometer's
+kilometers is the consumption, shown for stretches of at least 150 km. The car
+reports its tank to within a few liters, so one stretch can be off by a liter or
+so per 100 km; the average over several is the figure to trust. A car that sends
+only a percentage gets its refuels listed but no l/100 km, because a percentage
+can't be turned into liters without the tank size.
+
+The log starts the day you update, so the first figure needs two refuels. It
+spends **no API quota** ([service](Services-Reference#get_fuel_history)).
+Consumption is always in l/100 km, distances follow the car's odometer unit.
 
 ---
 
@@ -526,9 +582,9 @@ teleservice timestamps, listed below the messages when the car sends them.
 | Key | Purpose |
 | --- | --- |
 | `type` | Always `custom:bavariandata-card`. |
-| `view` | `charging`, `trips`, `map`, `health`, `efficiency` or `equipment`. Omit for the Overview. |
+| `view` | `charging`, `trips`, `map`, `health`, `efficiency`, `mileage`, `fuel` or `equipment`. Omit for the Overview. |
 | `cluster` | `electric`, `status`, `tire`, `usage`, `events`, `basic`, `contract`, `metadata`, `other`, `closures`. Renders a single-cluster list (or the special tire/closures diagrams). |
-| `device` | Device id, to pin a specific vehicle. The visual editor lists your cars only, never the *CarData Debug Device*; a card set to it shows the first car instead. |
+| `device` | Device id, to pin a specific vehicle. The visual editor lists your cars only, never the account's own diagnostics device (*BMW CarData*); a card set to it shows the first car instead. |
 | `vin` | VIN, as an alternative to `device`. |
 | `title` | Override the card title entity. |
 | `image` | Override the vehicle-image entity. |

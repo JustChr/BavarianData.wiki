@@ -5,11 +5,22 @@
 Jeder Dienst ist unter **Entwicklerwerkzeuge → Aktionen** verfügbar und (die
 meisten) auch als Schaltfläche im Menü **Konfigurieren** der Integration.
 
-Alle Dienste akzeptieren eine optionale **`entry_id`** und, wo sinnvoll, eine
-optionale **`vin`** (Standard: das erste bekannte Fahrzeug). Mit einem einzigen
-Konto brauchst du keines von beidem. Bei **zwei Konten** — etwa einem BMW- und
-einem MINI-Konto — muss ein Aufruf sagen, welches gemeint ist: entweder du gibst
-die `entry_id` an oder die `vin`, aus der das Konto des Fahrzeugs ermittelt wird.
+Jeder Dienst, der sich auf ein Auto bezieht, hat eine Auswahl **Fahrzeug**
+(`device_id`), dazu die älteren Felder `vin` und `entry_id`, die weiter
+funktionieren. Mit einem Auto brauchst du keines davon. Wer das Auto wählt,
+wählt damit auch sein Konto; bei **zwei Konten** (etwa einem BMW- und einem
+MINI-Konto) genügt also die Auswahl.
+
+Bei **zwei Autos** lehnt ein Dienst, der für ein Auto arbeitet (Reifendiagnose,
+Kilometerbericht, Export …), **einen Aufruf ohne Auto ab**, und die Fehlermeldung
+nennt die Autos zur Auswahl. Bis v0.9.20 nahm er stillschweigend das Auto, das
+zuerst gestreamt hatte. Dienste, die alle Autos lesen (`fetch_telematic_data`,
+`get_charging_sessions`, `get_charging_places`, `get_trips`, `get_coverage_report`,
+`import_statistics`), lesen ohne Angabe weiterhin alle. Eine VIN, die kein Auto
+des Kontos ist, wird abgelehnt, bevor Kontingent verbraucht wird. Ein Aufruf
+ohne Kontingent, ohne gültiges Token oder den BMW ablehnt, schlägt mit dieser
+Meldung fehl: Die Automation bricht ab, statt so auszusehen, als hätte sie
+funktioniert.
 
 ## Abruf-Dienste — verbrauchen API-Kontingent ⚡
 
@@ -36,10 +47,12 @@ Diese lesen (oder schreiben) den eigenen Speicher der Integration und kosten
 | Dienst | Was er tut |
 | --- | --- |
 | `bavariandata.get_charging_sessions` | Gespeicherte Ladevorgänge als Antwortdaten. |
+| `bavariandata.get_charging_places` | Die Orte, an denen das Auto geladen hat, mit der Geschwindigkeit an jedem — siehe unten. |
 | `bavariandata.get_trips` | Gespeicherte Fahrten als Antwortdaten (Endpunkte als Ortsnamen), dazu eine gerade laufende Fahrt. |
 | `bavariandata.get_driving_summary` | Die Monatsübersicht der Fahrten. |
 | `bavariandata.get_efficiency` | Gemessener Verbrauch, die daraus folgende reale Reichweite, der Ladeverlust und der Monatsverlauf — siehe unten. |
 | `bavariandata.get_mileage_report` | Wie viel das Auto gefahren wird und wie es zu seinem Kilometerkontingent steht — siehe unten. |
+| `bavariandata.get_fuel_history` | Tankvorgänge und Kraftstoffverbrauch eines Benziners, Diesels oder Plug-in-Hybrids, abgelesen am Tankinhalt — siehe unten. |
 | `bavariandata.get_evcc_config` | Die evcc-Fahrzeugkonfiguration `custom` für ein Auto, dazu die MQTT-Topics der Brücke — siehe unten. |
 | `bavariandata.set_trip_class` | Korrigiert die Zuordnung einer Fahrt (geschäftlich/privat/Pendeln). |
 | `bavariandata.mark_trip_start` | Vermerkt, wann eine Fahrt begann, für ein Auto, das erst nach dem Parken meldet — siehe unten. |
@@ -67,6 +80,17 @@ mitgeliefert, wenn das angefragte Fenster **den jetzigen Moment enthält** (auch
 ohne Fenster): Eine Anfrage für letzten März meint offensichtlich nicht die Fahrt
 von gerade eben, eine für diesen Monat offensichtlich schon. Siehe
 [Fahrten](DE-Feature-Trips#seeing-the-drive-thats-happening-now).
+
+### `get_charging_places`
+`vin`, `from`, `to` (ganze Tage, wie oben). Liefert **`places`**, die
+meistbesuchten zuerst, aus den gespeicherten Ladevorgängen berechnet, und
+**`locations_remembered`** (ob *Ladeorte merken* an ist). Jeder Ort trägt `zone`,
+`address`, `provider`, `latitude`/`longitude` (nur mit gemerkten Orten),
+`assumed`, `unnamed`, `kind` (`ac`, `dc` oder `mixed`), `visits`, `first_visit`,
+`last_visit`, `energy_kwh`, `typical_minutes`, `avg_kw` mit `power_visits`,
+`best_kw`, `minutes_per_10` mit `rate_visits`, `preconditioning` (`on`/`off` oder
+null) und `curves`. Ein Wert aus einem Besuch ist der dieses Besuchs, ab zwei ist
+es der Median. Siehe [Ladeorte](DE-Feature-Charging-History-and-Cost#charging-places).
 
 ### `get_driving_summary`
 
@@ -115,9 +139,14 @@ Speicher und kostet daher kein BMW-API-Kontingent.
 - **`cost_per_100km` / `currency` / `energy_mix`** — die laufenden Kosten dieses
   Monats und woher seine Energie kam.
 
+- **`bmw_lifetime`** — BMWs eigene Werte über die Lebensdauer aus den OBFCM-Zählern,
+  oder `null`, wenn das Auto keine sendet: `fuel_l_per_100km` und `distance_km`, beim
+  Plug-in-Hybrid außerdem `electric_kwh_per_100km` (Motor aus), `electric_km`,
+  `grid_kwh_per_100km` (alle Fahrten) und `electric_share_percent`.
+
 `status` sagt, warum ein Wert fehlt: `ok`, `not_enough_history`, `no_capacity` oder
 `plug_in_hybrid` (Verbrauch, Reichweite, Verlauf und `cost_per_100km` werden bei einem
-Hybrid alle zurückgehalten).
+Hybrid alle zurückgehalten; stattdessen zeigt die Karte `bmw_lifetime`).
 Siehe [Effizienz & reale Reichweite](DE-Feature-Efficiency-and-Range).
 
 ### `get_mileage_report`
@@ -142,6 +171,31 @@ BMW-API-Kontingent. Alle Strecken in km.
   `ended` außerdem `used_km`, `plan_km`, `balance_km` (Plan minus gefahren,
   positiv = unter Plan), `remaining_km`, `days_left`, `km_per_day_left`,
   `projected_km` und `projected_over_km`.
+
+### `get_fuel_history`
+
+`vin`. Liefert die Daten der [Kraftstoff-Ansicht](DE-The-Dashboard-Card#fuel-view-fuel) als
+Antwortdaten, abgelesen am Tankinhalt des Autos, und kostet daher kein
+BMW-API-Kontingent. Nur ein Auto mit Motor führt ein Tankprotokoll; ein E-Auto
+antwortet mit einer leeren Liste.
+
+- **`refuels`** — neueste zuerst: `t`, `km` (der Kilometerstand), `added_l` oder, bei
+  einem Auto, das nur Prozent streamt, `added_percent`, der Stand danach und
+  `l_per_100km` / `window_km` für die Strecke, die er abgeschlossen hat, wenn sie
+  messbar war.
+- **`average`** — `{l_per_100km, km, litres, windows}` über die letzten 12 Monate:
+  gesamte Liter durch gesamte km aller messbaren Strecken zwischen zwei
+  Tankvorgängen. `null`, bis es eine gibt. Eine Strecke zählt ab 150 km und nur,
+  wenn sie zwischen 2 und 30 l/100 km ergibt.
+- **`since_refuel`** — `{km, litres, l_per_100km}` seit dem neuesten Tankvorgang; der
+  Wert erst, wenn die Strecke 150 km lang ist.
+- **`tank`** — `litres`, `percent` und `range_km` jetzt.
+- **`bmw_lifetime`** — wie bei `get_efficiency`, oder `null`.
+
+Ein Tankvorgang ist ein Anstieg um mindestens 5 L (8 % bei einem Auto, das nur
+Prozent meldet), während das Auto steht, innerhalb von 25 km Fahrt. Der Tankinhalt ist
+auf ein paar Liter genau, eine einzelne Strecke kann also danebenliegen; der
+Durchschnitt ist der Wert, auf den man sich verlassen kann.
 
 ### `get_evcc_config`
 

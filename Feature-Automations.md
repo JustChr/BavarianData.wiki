@@ -11,18 +11,29 @@ The easiest way in: create an automation, choose **Device** as the trigger, pick
 your car, and choose from the list. No YAML and no entity names needed.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-device-triggers.png" alt="The automation editor's device trigger with the car picked and its trigger list open: Arrived at a zone, Charging completed (target reached), Charging started, Charging stopped before the target" width="360" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-device-triggers.png" alt="The automation editor's device trigger with the car picked and its trigger list open: Alarm went off, Arrived at a zone, Charging completed (target reached), Charging started, Charging stopped before the target" width="360" />
 </p>
 
 | Trigger | Fires when | Options |
 | --- | --- | --- |
 | **Arrived at a zone** | a drive ends inside a zone, once the car has parked (usually 1–3 minutes after it stops) | a zone, or empty for any zone |
 | **Left a zone** | a drive carries the car out of the zone it started in | a zone, or empty for any zone |
+| **Trip ended (anywhere)** | a drive is recorded in the trip journal, wherever it ended | — |
 | **Parked and left unlocked** | the car stands unlocked for the chosen time | how long (default 10 minutes) |
+| **Parked with a window open** | a window or the sunroof stands open, or partly open, for the chosen time | how long (default 10 minutes) |
 | **Plugged in but not charging** | a cable is in, nothing is charging, and the car is below its charging target, for the chosen time | how long (default 15 minutes) |
 | **Charging started** | a charging session begins | — |
 | **Charging completed (target reached)** | a session ends at or above the target | — |
 | **Charging stopped before the target, cable still in** | a session ends short of the target while the cable is still plugged in | — |
+| **Preconditioning started** | the car starts heating or cooling itself | — |
+| **Preconditioning finished** | the car stops heating or cooling itself | — |
+| **Alarm went off** | the anti-theft alarm starts sounding | — |
+| **New Check Control message** | a warning the car did not show before appears | — |
+
+**"Charging completed" is the "target reached" trigger.** The car stops at its
+charging target, and the session ends there. To act at a different level, say
+70 % on a wallbox with no limit of its own, use a numeric state trigger on the
+battery level entity.
 
 **Only the triggers your car can fire are listed.** A car that never sent a lock
 state gets no *Parked and left unlocked*; the zone triggers need the car's
@@ -55,6 +66,21 @@ These triggers are built to fire exactly once, and never falsely:
   drive ends, so driving past home doesn't trigger it, and GPS jitter at the zone
   edge can't make it flicker. Home Assistant's own zone triggers on the car's
   location entity still exist if you want the moment of crossing.
+- **A window open while driving is not "parked with a window open".** The
+  situation starts once the drive is over. A partly open window counts: a
+  window left open a crack lets the rain in too.
+- **An old value is not news.** The alarm and preconditioning triggers fire only
+  on a change the car streams, and only while the car's own time stamp on it is
+  less than 10 minutes old. Neither the catch-up after a restart (BMW may answer
+  it from its cache) nor the car repeating an old value starts them.
+- **The first Check Control list only sets the starting point.** Warnings the car
+  already showed when you installed the integration are not announced. The car
+  sends these warnings only with the data fetched from BMW, never on the live
+  stream, so a new one shows up at the next fetch (at startup, or when a service
+  fetches), not the moment it appears in the car.
+- **The alarm is not verified on a real alarm.** It is built from BMW's alarm
+  field and tested against recorded data, but no car with this integration has
+  set its alarm off yet. If yours does and nothing fires, please open an issue.
 
 ### What the automation gets
 
@@ -64,12 +90,18 @@ Every trigger passes its details as `trigger.data`:
 | --- | --- |
 | Arrived at a zone | `zone`, `zone_entity_id`, `from`, `distance_km`, `duration_s`, `energy_kwh`, `soc`, `trip_id`, `trip_start` |
 | Left a zone | `zone`, `zone_entity_id`, `soc`, `trip_start` |
+| Trip ended | as *Arrived at a zone* (`zone` and `zone_entity_id` are `null` outside a zone), plus `trip_end`, `to`, `soc_start`, `classification` |
 | Parked and left unlocked | `since`, `zone`, `zone_entity_id` |
+| Parked with a window open | `since`, `windows` (which ones: `front_driver`, `front_passenger`, `rear_driver`, `rear_passenger`, `sunroof`, `sunroof_tilt`, `rear_window`), `zone`, `zone_entity_id` |
 | Plugged in but not charging | `since`, `soc`, `target_soc`, `zone`, `zone_entity_id` |
 | Charging started / completed | `soc`, `target_soc`, `status` (completed: also `energy_kwh`, `cost`, `session_id`) |
 | Charging stopped before the target | as completed, plus `reason` — BMW's own word for why, when the car sends one |
+| Preconditioning started / finished | `activity` (`heating`, `cooling`, … or `inactive`), `error` (BMW's reason when it could not run, such as `lowbattery`; `ok` otherwise), `soc`, `zone`, `zone_entity_id` |
+| Alarm went off | `zone`, `zone_entity_id` |
+| New Check Control message | `id`, `title`, `text`, `message_type`, `message` (the whole entry as BMW sends it), `zone`, `zone_entity_id` |
 
-Every payload also carries `vin` and `entry_id`. An example that warns about a
+Every payload also carries `vin`, `entry_id` and `vehicle`, the car's name as BMW
+reports it (`null` until it does). An example that warns about a
 car left unlocked at home:
 
 ```yaml
@@ -92,17 +124,21 @@ actions:
 
 Everything behind the triggers is also fired on the Home Assistant **event
 bus**, for YAML automations and Node-RED (watch them under **Developer Tools →
-Events**). Each carries `vin` and `entry_id`.
+Events**). Each carries `vin`, `entry_id` and `vehicle` (the car's name).
 
 | Event | Fires when | Data |
 | --- | --- | --- |
 | `bavariandata_charging_started` | a session begins | `soc`, `target_soc`, `status` |
-| `bavariandata_charging_stopped` | a session ends (any reason) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id` |
-| `bavariandata_charging_complete` | a session ends **at/above** the target SoC | as `charging_stopped` |
+| `bavariandata_charging_stopped` | a session ends (any reason) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `complete` (`true` when it reached its target) |
+| `bavariandata_charging_complete` | a session ends **at/above** the target SoC, also one that finished while Home Assistant was restarting | as `charging_stopped` |
 | `bavariandata_charging_interrupted` | a session ends short of the target with the cable still in | as `charging_stopped`, plus `reason` |
 | `bavariandata_zone_arrived` | a drive ends inside a zone | as the *Arrived at a zone* trigger |
 | `bavariandata_zone_left` | a drive leaves the zone it started in | as the *Left a zone* trigger |
-| `bavariandata_situation` | a situation begins (`active: true`) or ends (`active: false`) | `situation` (`parked_unlocked` or `plugged_not_charging`), `active`, `since`, … |
+| `bavariandata_trip_ended` | a drive is recorded, in a zone or not | as the *Trip ended* trigger |
+| `bavariandata_situation` | a situation begins (`active: true`) or ends (`active: false`) | `situation` (`parked_unlocked`, `parked_window_open` or `plugged_not_charging`), `active`, `since`, … |
+| `bavariandata_preconditioning` | preconditioning starts (`active: true`) or finishes (`active: false`) | `active`, then as the *Preconditioning* triggers |
+| `bavariandata_alarm` | the alarm starts (`active: true`) or stops (`active: false`) | `active`, `zone`, `zone_entity_id` |
+| `bavariandata_check_control` | a Check Control message appears (`active: true`) or is gone (`active: false`) | `active`, then as the *New Check Control message* trigger |
 | `bavariandata_vehicle_report` | the odometer has a new reading and it has not changed for 5 minutes | `timestamp` (the car's own time), `odometer_km`, `previous_odometer_km`, `previous_timestamp`, `distance_km`, `fuel_l`, `fuel_percent`, `range_km`, `soc_percent`, `latitude`, `longitude`, `altitude_m`, `heading` |
 
 `bavariandata_situation` fires at the moment a situation starts, with no waiting
@@ -135,7 +171,7 @@ so the burst is complete by then. Things to know:
 
 ## Starter blueprints
 
-Seven starter automations ship with the integration. Import them via **Settings →
+Eight starter automations ship with the integration. Import them via **Settings →
 Automations → Blueprints → Import Blueprint** with the raw GitHub URL:
 
 - **Stop charging at target %** —
@@ -145,7 +181,11 @@ Automations → Blueprints → Import Blueprint** with the raw GitHub URL:
   have — it can't command the car directly.
 - **Notify when charging completes** —
   [`notify_charging_complete.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/notify_charging_complete.yaml).
-  Pings a notify service on the charging-complete / -stopped events above.
+  Sends one message when a session ends, either only when the car reached its
+  target or on any end. The title names the car, and **Cars** limits it to the
+  ones you pick (empty: every car). Re-import it to get the car filter. Until
+  v0.9.20 a charge that reached its target sent two messages when *Only when
+  target reached* was off.
 - **Mirror the charging cable into a switch** —
   [`plug_to_switch.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/plug_to_switch.yaml).
   Turns a switch on when the cable goes in at home and off when it comes out.
@@ -196,132 +236,59 @@ Automations → Blueprints → Import Blueprint** with the raw GitHub URL:
   means one is losing air, usually well before the car's own warning. It
   names the tire in `low_tire` and fires again only after the gap has closed.
   Healthy tires stay within about 20 kPa of each other.
+- **Car left open at night** —
+  [`car_left_open.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/car_left_open.yaml).
+  At the time you set (22:00 by default), checks that the car is locked and
+  its doors, windows, sunroof, tailgate and hood are shut. If anything isn't,
+  it runs your actions once, with what is open or unlocked in `open_names`.
+  You only pick the car (or several): it finds the car's lock, door, window
+  and lid sensors itself and checks those your car sends. The charge flap and
+  the cable lock are left out, since they are open every night the car
+  charges. To check from your own goodnight routine instead, run the
+  automation from it.
+  The car can't be locked from Home Assistant (CarData is read-only); lock it
+  in the My BMW app.
 
 ## Ask Assist about your car
 
 With an AI conversation agent behind Assist (OpenAI, Google, Anthropic or
-Ollama), Assist can answer questions such as *"How far did I drive last
-month?"*, *"What did charging cost this week?"* or *"Am I on track with my
-lease?"* from BavarianData's own history. It needs three scripts that hand the
-answers over. They read the local store, so they cost **no API quota**.
+Ollama), Assist can answer questions such as *"Do I need to charge before
+driving to Munich and back?"*, *"Is the car locked?"*, *"What did charging cost
+this month?"* or *"Am I on track with my lease?"*. BavarianData offers its own
+set of tools for that. They read what the card reads, so they cost **no API
+quota**.
 
-1. Add the scripts below to `scripts.yaml` (or create each under *Settings →
-   Automations & scenes → Scripts*, *Edit in YAML*), then reload scripts.
-2. Expose them to Assist: *Settings → Voice assistants → Expose*, add the
-   three scripts.
-3. Turn on *Control Home Assistant* for your conversation agent, if it isn't.
+Turn them on once: open your AI integration under **Settings → Devices &
+services**, then **Configure** its conversation agent, and tick
+**BavarianData** under *Control Home Assistant*, next to *Assist*. Nothing has
+to be exposed, and no scripts are needed. Home Assistant's *Model Context
+Protocol Server* integration offers the same choice, so desktop AI apps can
+ask too.
 
-```yaml
-car_driving_month:
-  alias: Car driving month
-  description: >-
-    How far the car was driven in a month: distance, number of trips, the
-    private/business/commute split, average consumption and the estimated
-    driving cost. Use it for questions about distance, trips, consumption or
-    what driving cost.
-  fields:
-    month:
-      description: The month as YYYY-MM. Leave empty for the current month.
-      example: "2026-09"
-      selector:
-        text:
-  sequence:
-    - action: bavariandata.get_driving_summary
-      data:
-        month: "{{ month if month | default('') | trim else now().strftime('%Y-%m') }}"
-      response_variable: result
-    - variables:
-        # Named fields only: the trip ids in the raw answer hold the VIN.
-        answer: >
-          {% set s = result.summary %}
-          {% set best = s.best_trip or {} %}
-          {% set worst = s.worst_trip or {} %}
-          {{ {'month': result.month,
-              'total_km': s.total_km, 'trip_count': s.trip_count,
-              'avg_trip_km': s.avg_trip_km, 'longest_trip_km': s.longest_trip_km,
-              'split': s.split,
-              'avg_consumption_kwh_per_100km': s.avg_consumption_kwh_per_100km,
-              'energy_balance': s.energy_balance,
-              'top_destinations': s.top_destinations,
-              'previous_month_km': s.prev_total_km,
-              'change_vs_previous_month_percent': s.mom_delta_percent,
-              'estimated_cost': s.estimated_cost,
-              'most_efficient_trip': {'to': best.get('label'),
-                                      'kwh_per_100km': best.get('consumption'),
-                                      'km': best.get('distance_km')},
-              'least_efficient_trip': {'to': worst.get('label'),
-                                       'kwh_per_100km': worst.get('consumption'),
-                                       'km': worst.get('distance_km')}} }}
-    - stop: Done
-      response_variable: answer
+The tools:
 
-car_charging_history:
-  alias: Car charging history
-  description: >-
-    The car's charging sessions over the last days: when and where, state of
-    charge before and after, energy and cost. Use it for questions about
-    charging, charging cost or energy.
-  fields:
-    days:
-      description: How many days back to look. 30 if not given.
-      example: 30
-      selector:
-        number:
-          min: 1
-          max: 365
-  sequence:
-    - action: bavariandata.get_charging_sessions
-      data:
-        from: "{{ (now() - timedelta(days=days | default(30) | int)).date() | string }}"
-      response_variable: result
-    - variables:
-        answer: >
-          {% set ns = namespace(sessions=[]) %}
-          {% for s in result.sessions %}
-            {% set ns.sessions = ns.sessions + [{
-              'start': s.start, 'end': s.end,
-              'place': (s.location or {}).get('zone'),
-              'soc_before': s.soc_start, 'soc_after': s.soc_end,
-              'kwh_from_grid': s.grid_kwh, 'kwh_into_battery': s.energy_kwh,
-              'cost': (s.cost or {}).get('amount'),
-              'currency': (s.cost or {}).get('currency')}] %}
-          {% endfor %}
-          {{ {'sessions': ns.sessions} }}
-    - stop: Done
-      response_variable: answer
+| Tool | Answers |
+|---|---|
+| Car status | Battery, charging (power, minutes to the target), range, the zone it is in, whether it is being driven, anything open or unlocked |
+| Range check | Whether a drive fits the range left, one way or there and back, with a reserve (a tenth of a full battery's range, at least 20 km), and how much more charge it needs if not. The agent estimates the distance from the places you name. |
+| Charging history | The sessions of the last days (30 unless you say otherwise): when, where, battery before and after, energy and cost, with totals |
+| Driving month | Distance, trips, the business/private/commute split, consumption, cost and the most visited places, against the month before |
+| Mileage | Odometer, this month and year, the yearly projection and your lease or yearly allowance, if one is set |
+| Efficiency | Measured consumption, the real range it gives, how it compares with the car's own figure, and the monthly trend |
 
-car_mileage:
-  alias: Car mileage
-  description: >-
-    The car's odometer, the distance driven this month and this year, the
-    last twelve months, its pace in km per day and, if one is set, where it
-    stands against its lease or yearly mileage allowance.
-  sequence:
-    - action: bavariandata.get_mileage_report
-      data: {}
-      response_variable: result
-    - variables:
-        answer: >
-          {{ {'odometer_km': result.odometer_km,
-              'this_month_km': result.this_month.km,
-              'this_year_km': result.this_year.km,
-              'km_per_day': result.km_per_day,
-              'projected_year_km': result.projected_year_km,
-              'months': result.months,
-              'allowance': result.allowance} }}
-    - stop: Done
-      response_variable: answer
-```
+The range is the [measured one](Feature-Efficiency-and-Range) where there is
+one, else the car's own. Answers come in your car's distance unit. With several
+cars, the agent can ask about one by name or about all of them.
 
-**What the AI sees.** Exactly what these scripts return: distances,
-consumption, costs, charging times and the names of places (your zones, or
-addresses for trips that ended elsewhere). Nothing else, and no VIN: the
-scripts list each field by name, because the raw service answers carry the VIN
-inside their ids. With a cloud agent, these figures leave your home; a local
-agent such as Ollama keeps them there.
+**What the AI sees.** The figures above and the names of places (your zones,
+or addresses for trips that ended elsewhere). Never the VIN, the car's
+position, trip ids or charging curves: they are removed from every answer.
+The tools can't do anything to the car; CarData is read-only. With a cloud
+agent, these figures leave your home; a local agent such as Ollama keeps them
+there.
 
-With more than one car (or account), add `vin:` (and `entry_id:`) under each
-script's `data:` and give each car its own three scripts, named after the car.
+*Set up the three `car_…` scripts from an earlier version of this page?* You
+can delete them; the tools answer everything they did.
 
 ## Remember: read-only
 

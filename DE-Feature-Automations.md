@@ -11,18 +11,29 @@ Der einfachste Weg: Automation anlegen, als Auslöser **Gerät** wählen, dein A
 auswählen und aus der Liste wählen. Kein YAML, keine Entitätsnamen.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-device-triggers.png" alt="Der Geräte-Auslöser im Automations-Editor mit gewähltem Auto und offener Auslöser-Liste: Arrived at a zone, Charging completed (target reached), Charging started, Charging stopped before the target" width="360" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-device-triggers.png" alt="Der Geräte-Auslöser im Automations-Editor mit gewähltem Auto und offener Auslöser-Liste: Alarm went off, Arrived at a zone, Charging completed (target reached), Charging started, Charging stopped before the target" width="360" />
 </p>
 
 | Auslöser | Löst aus, wenn | Optionen |
 | --- | --- | --- |
 | **In einer Zone angekommen** | eine Fahrt in einer Zone endet, sobald das Auto steht (meist 1–3 Minuten nach dem Anhalten) | eine Zone, oder leer für jede Zone |
 | **Eine Zone verlassen** | eine Fahrt das Auto aus der Zone bringt, in der sie begann | eine Zone, oder leer für jede Zone |
+| **Fahrt beendet (überall)** | eine Fahrt ins Fahrtenbuch eingetragen wird, egal wo sie endete | — |
 | **Geparkt und nicht verriegelt** | das Auto die gewählte Zeit unverriegelt steht | wie lange (Standard 10 Minuten) |
+| **Geparkt mit offenem Fenster** | ein Fenster oder das Schiebedach die gewählte Zeit offen oder halb offen steht | wie lange (Standard 10 Minuten) |
 | **Angesteckt, lädt aber nicht** | ein Kabel steckt, nichts lädt und das Auto unter seinem Ladeziel ist, für die gewählte Zeit | wie lange (Standard 15 Minuten) |
 | **Laden gestartet** | ein Ladevorgang beginnt | — |
 | **Laden abgeschlossen (Ziel erreicht)** | ein Ladevorgang bei oder über dem Ziel endet | — |
 | **Laden vor dem Ziel beendet, Kabel steckt noch** | ein Ladevorgang unter dem Ziel endet, während das Kabel noch steckt | — |
+| **Vorklimatisierung gestartet** | das Auto beginnt, sich zu heizen oder zu kühlen | — |
+| **Vorklimatisierung beendet** | das Auto hört auf, sich zu heizen oder zu kühlen | — |
+| **Alarmanlage ausgelöst** | die Alarmanlage beginnt zu schlagen | — |
+| **Neue Check-Control-Meldung** | eine Warnung erscheint, die das Auto vorher nicht zeigte | — |
+
+**„Laden abgeschlossen“ ist der Auslöser für „Ziel erreicht“.** Das Auto hört bei
+seinem Ladeziel auf, und dort endet der Ladevorgang. Für eine andere Schwelle,
+etwa 70 % an einer Wallbox ohne eigene Grenze, nimm einen numerischen
+Zustands-Auslöser auf der Entität für den Ladezustand.
 
 **Angeboten werden nur die Auslöser, die dein Auto auslösen kann.** Ein Auto,
 das nie einen Verriegelungszustand gesendet hat, bekommt kein *Geparkt und nicht
@@ -58,6 +69,24 @@ Diese Auslöser sollen genau einmal auslösen, und nie fälschlich:
   GPS-Zittern am Zonenrand kann es nicht flackern lassen. Die eigenen
   Zonen-Auslöser von Home Assistant auf der Standort-Entität des Autos gibt es
   weiterhin, wenn du den Moment des Überquerens willst.
+- **Ein offenes Fenster beim Fahren ist nicht „geparkt mit offenem Fenster“.** Die
+  Situation beginnt, wenn die Fahrt vorbei ist. Ein halb offenes Fenster zählt:
+  durch einen Spalt regnet es auch herein.
+- **Ein alter Wert ist keine Neuigkeit.** Die Auslöser für Alarm und
+  Vorklimatisierung lösen nur bei einer Änderung aus, die das Auto streamt, und
+  nur solange der Zeitstempel des Autos darauf weniger als 10 Minuten alt ist.
+  Weder der Abruf nach einem Neustart (BMW kann ihn aus seinem Zwischenspeicher
+  beantworten) noch ein Auto, das einen alten Wert wiederholt, startet sie.
+- **Die erste Check-Control-Liste setzt nur den Ausgangspunkt.** Warnungen, die
+  das Auto schon zeigte, als du die Integration installiert hast, werden nicht
+  gemeldet. Das Auto schickt diese Warnungen nur mit den Daten, die bei BMW
+  abgerufen werden, nie über den Live-Stream: Eine neue erscheint beim nächsten
+  Abruf (beim Start, oder wenn ein Dienst abruft), nicht in dem Moment, in dem
+  sie im Auto erscheint.
+- **Der Alarm ist an keinem echten Alarm geprüft.** Er beruht auf BMWs Alarm-Feld
+  und ist an aufgezeichneten Daten getestet, aber noch kein Auto mit dieser
+  Integration hat seinen Alarm ausgelöst. Wenn das bei dir passiert und nichts
+  auslöst, eröffne bitte ein Issue.
 
 ### Was die Automation bekommt
 
@@ -67,12 +96,18 @@ Jeder Auslöser übergibt seine Details als `trigger.data`:
 | --- | --- |
 | In einer Zone angekommen | `zone`, `zone_entity_id`, `from`, `distance_km`, `duration_s`, `energy_kwh`, `soc`, `trip_id`, `trip_start` |
 | Eine Zone verlassen | `zone`, `zone_entity_id`, `soc`, `trip_start` |
+| Fahrt beendet | wie *In einer Zone angekommen* (`zone` und `zone_entity_id` sind außerhalb einer Zone `null`), dazu `trip_end`, `to`, `soc_start`, `classification` |
 | Geparkt und nicht verriegelt | `since`, `zone`, `zone_entity_id` |
+| Geparkt mit offenem Fenster | `since`, `windows` (welche: `front_driver`, `front_passenger`, `rear_driver`, `rear_passenger`, `sunroof`, `sunroof_tilt`, `rear_window`), `zone`, `zone_entity_id` |
 | Angesteckt, lädt aber nicht | `since`, `soc`, `target_soc`, `zone`, `zone_entity_id` |
 | Laden gestartet / abgeschlossen | `soc`, `target_soc`, `status` (abgeschlossen: auch `energy_kwh`, `cost`, `session_id`) |
 | Laden vor dem Ziel beendet | wie abgeschlossen, dazu `reason` — BMWs eigene Begründung, wenn das Auto eine sendet |
+| Vorklimatisierung gestartet / beendet | `activity` (`heating`, `cooling`, … oder `inactive`), `error` (BMWs Grund, wenn sie nicht laufen konnte, etwa `lowbattery`; sonst `ok`), `soc`, `zone`, `zone_entity_id` |
+| Alarmanlage ausgelöst | `zone`, `zone_entity_id` |
+| Neue Check-Control-Meldung | `id`, `title`, `text`, `message_type`, `message` (der ganze Eintrag, wie BMW ihn schickt), `zone`, `zone_entity_id` |
 
-Jede Nutzlast enthält außerdem `vin` und `entry_id`. Ein Beispiel, das vor einem
+Jede Nutzlast enthält außerdem `vin`, `entry_id` und `vehicle`, den Namen des Autos,
+wie BMW ihn meldet (`null`, solange BMW keinen meldet). Ein Beispiel, das vor einem
 zu Hause unverriegelt abgestellten Auto warnt:
 
 ```yaml
@@ -95,17 +130,21 @@ actions:
 
 Alles hinter den Auslösern wird auch auf dem **Event-Bus** von Home Assistant
 ausgelöst, für YAML-Automationen und Node-RED (beobachten kannst du sie unter
-**Entwicklerwerkzeuge → Ereignisse**). Jedes enthält `vin` und `entry_id`.
+**Entwicklerwerkzeuge → Ereignisse**). Jedes enthält `vin`, `entry_id` und `vehicle` (den Namen des Autos).
 
 | Ereignis | Wird ausgelöst, wenn | Daten |
 | --- | --- | --- |
 | `bavariandata_charging_started` | ein Ladevorgang beginnt | `soc`, `target_soc`, `status` |
-| `bavariandata_charging_stopped` | ein Ladevorgang endet (aus jedem Grund) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id` |
-| `bavariandata_charging_complete` | ein Ladevorgang **bei/über** dem Ziel-Ladezustand endet | wie `charging_stopped` |
+| `bavariandata_charging_stopped` | ein Ladevorgang endet (aus jedem Grund) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `complete` (`true`, wenn er sein Ziel erreicht hat) |
+| `bavariandata_charging_complete` | ein Ladevorgang **bei/über** dem Ziel-Ladezustand endet, auch einer, der während eines Neustarts von Home Assistant fertig wurde | wie `charging_stopped` |
 | `bavariandata_charging_interrupted` | ein Ladevorgang unter dem Ziel endet, während das Kabel noch steckt | wie `charging_stopped`, dazu `reason` |
 | `bavariandata_zone_arrived` | eine Fahrt in einer Zone endet | wie beim Auslöser *In einer Zone angekommen* |
 | `bavariandata_zone_left` | eine Fahrt die Zone verlässt, in der sie begann | wie beim Auslöser *Eine Zone verlassen* |
-| `bavariandata_situation` | eine Situation beginnt (`active: true`) oder endet (`active: false`) | `situation` (`parked_unlocked` oder `plugged_not_charging`), `active`, `since`, … |
+| `bavariandata_trip_ended` | eine Fahrt eingetragen wird, in einer Zone oder nicht | wie beim Auslöser *Fahrt beendet* |
+| `bavariandata_situation` | eine Situation beginnt (`active: true`) oder endet (`active: false`) | `situation` (`parked_unlocked`, `parked_window_open` oder `plugged_not_charging`), `active`, `since`, … |
+| `bavariandata_preconditioning` | die Vorklimatisierung beginnt (`active: true`) oder endet (`active: false`) | `active`, dann wie bei den Auslösern *Vorklimatisierung* |
+| `bavariandata_alarm` | der Alarm beginnt (`active: true`) oder hört auf (`active: false`) | `active`, `zone`, `zone_entity_id` |
+| `bavariandata_check_control` | eine Check-Control-Meldung erscheint (`active: true`) oder ist weg (`active: false`) | `active`, dann wie beim Auslöser *Neue Check-Control-Meldung* |
 | `bavariandata_vehicle_report` | der Kilometerstand hat einen neuen Wert und hat sich 5 Minuten nicht verändert | `timestamp` (die Zeit des Autos), `odometer_km`, `previous_odometer_km`, `previous_timestamp`, `distance_km`, `fuel_l`, `fuel_percent`, `range_km`, `soc_percent`, `latitude`, `longitude`, `altitude_m`, `heading` |
 
 `bavariandata_situation` löst im Moment des Beginns aus, ohne Wartezeit — das
@@ -139,7 +178,7 @@ der Fahrt nichts. Es löst einmal pro neuem Kilometerstand aus, nachdem der Wert
 
 ## Blueprints für den Einstieg
 
-Sieben Automationen für den Einstieg liegen der Integration bei. Importiere sie
+Acht Automationen für den Einstieg liegen der Integration bei. Importiere sie
 über **Einstellungen → Automationen & Szenen → Blueprints → Blueprint
 importieren** mit der Raw-URL von GitHub:
 
@@ -151,8 +190,11 @@ importieren** mit der Raw-URL von GitHub:
   steuern.
 - **Benachrichtigen, wenn das Laden fertig ist** —
   [`notify_charging_complete.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/notify_charging_complete.yaml).
-  Sendet bei den obigen Ereignissen „complete“ bzw. „stopped“ eine Nachricht über
-  einen Benachrichtigungsdienst.
+  Sendet eine Nachricht, wenn ein Ladevorgang endet: nur wenn das Auto sein Ziel
+  erreicht hat, oder bei jedem Ende. Der Titel nennt das Auto, und **Cars**
+  beschränkt sie auf die gewählten Autos (leer: alle). Zum Übernehmen des
+  Autofilters neu importieren. Bis v0.9.20 kamen bei einem Ladevorgang bis zum
+  Ziel zwei Nachrichten, wenn *Only when target reached* aus war.
 - **Ladekabel in einen Schalter spiegeln** —
   [`plug_to_switch.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/plug_to_switch.yaml).
   Schaltet einen Schalter ein, wenn zu Hause das Kabel eingesteckt wird, und
@@ -210,138 +252,60 @@ importieren** mit der Raw-URL von GitHub:
   deutlich vor der Warnung des Autos. Den Reifen nennt `low_tire`; erneut
   meldet es sich erst, wenn der Unterschied wieder verschwunden ist. Gesunde
   Reifen liegen höchstens etwa 20 kPa auseinander.
+- **Auto über Nacht offen** —
+  [`car_left_open.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/car_left_open.yaml).
+  Prüft zur eingestellten Zeit (standardmäßig 22:00), ob das Auto verriegelt
+  ist und Türen, Fenster, Schiebedach, Heckklappe und Motorhaube zu sind. Ist
+  etwas offen, führt es deine Aktionen einmal aus, mit dem Offenen oder
+  Unverriegelten in `open_names`. Du wählst nur das Auto (oder mehrere): Die
+  Sensoren für Verriegelung, Türen, Fenster und Klappen findet es selbst und
+  prüft die, die dein Auto sendet. Ladeklappe und Kabelverriegelung bleiben
+  außen vor, denn die sind in jeder Nacht offen, in der das Auto lädt. Soll es
+  aus deiner eigenen Gute-Nacht-Routine heraus prüfen, starte die Automation
+  von dort.
+  Verriegeln lässt sich das Auto aus Home Assistant nicht (CarData liest nur);
+  das geht in der My-BMW-App.
 
 ## Assist nach dem Auto fragen
 
 Mit einem KI-Gesprächsagenten hinter Assist (OpenAI, Google, Anthropic oder
-Ollama) beantwortet Assist Fragen wie *„Wie weit bin ich letzten Monat
-gefahren?“*, *„Was hat das Laden diese Woche gekostet?“* oder *„Liege ich beim
-Leasing im Plan?“* aus BavarianDatas eigenem Verlauf. Dafür braucht es drei
-Skripte, die die Antworten übergeben. Sie lesen den lokalen Speicher und kosten
+Ollama) beantwortet Assist Fragen wie *„Muss ich laden, bevor ich nach München
+und zurück fahre?“*, *„Ist das Auto abgeschlossen?“*, *„Was hat das Laden diesen
+Monat gekostet?“* oder *„Liege ich beim Leasing im Plan?“*. BavarianData bringt
+dafür eigene Werkzeuge mit. Sie lesen dasselbe wie die Karte und kosten
 **kein API-Kontingent**.
 
-1. Die Skripte unten in `scripts.yaml` einfügen (oder jedes unter
-   *Einstellungen → Automationen & Szenen → Skripte* anlegen, *In YAML
-   bearbeiten*), dann die Skripte neu laden.
-2. Für Assist freigeben: *Einstellungen → Sprachassistenten → Freigeben*, die
-   drei Skripte hinzufügen.
-3. Beim Gesprächsagenten *Home Assistant steuern* einschalten, falls es aus ist.
+Einmal einschalten: deine KI-Integration unter **Einstellungen → Geräte &
+Dienste** öffnen, ihren Gesprächsagenten **konfigurieren** und unter
+*Home Assistant steuern* neben *Assist* auch **BavarianData** ankreuzen.
+Freigeben musst du nichts, Skripte braucht es keine. Die Integration *Model
+Context Protocol Server* von Home Assistant bietet dieselbe Auswahl, damit
+können auch KI-Apps am Rechner fragen.
 
-Die Beschreibungen in den Skripten sind englisch; die KI versteht sie trotzdem
-und antwortet auf Deutsch.
+Die Werkzeuge:
 
-```yaml
-car_driving_month:
-  alias: Car driving month
-  description: >-
-    How far the car was driven in a month: distance, number of trips, the
-    private/business/commute split, average consumption and the estimated
-    driving cost. Use it for questions about distance, trips, consumption or
-    what driving cost.
-  fields:
-    month:
-      description: The month as YYYY-MM. Leave empty for the current month.
-      example: "2026-09"
-      selector:
-        text:
-  sequence:
-    - action: bavariandata.get_driving_summary
-      data:
-        month: "{{ month if month | default('') | trim else now().strftime('%Y-%m') }}"
-      response_variable: result
-    - variables:
-        # Named fields only: the trip ids in the raw answer hold the VIN.
-        answer: >
-          {% set s = result.summary %}
-          {% set best = s.best_trip or {} %}
-          {% set worst = s.worst_trip or {} %}
-          {{ {'month': result.month,
-              'total_km': s.total_km, 'trip_count': s.trip_count,
-              'avg_trip_km': s.avg_trip_km, 'longest_trip_km': s.longest_trip_km,
-              'split': s.split,
-              'avg_consumption_kwh_per_100km': s.avg_consumption_kwh_per_100km,
-              'energy_balance': s.energy_balance,
-              'top_destinations': s.top_destinations,
-              'previous_month_km': s.prev_total_km,
-              'change_vs_previous_month_percent': s.mom_delta_percent,
-              'estimated_cost': s.estimated_cost,
-              'most_efficient_trip': {'to': best.get('label'),
-                                      'kwh_per_100km': best.get('consumption'),
-                                      'km': best.get('distance_km')},
-              'least_efficient_trip': {'to': worst.get('label'),
-                                       'kwh_per_100km': worst.get('consumption'),
-                                       'km': worst.get('distance_km')}} }}
-    - stop: Done
-      response_variable: answer
+| Werkzeug | Beantwortet |
+|---|---|
+| Fahrzeugstatus | Akku, Laden (Leistung, Minuten bis zum Ziel), Reichweite, die Zone, in der es steht, ob es gerade fährt, alles, was offen oder unverriegelt ist |
+| Reichweitencheck | Ob eine Fahrt in die Restreichweite passt, einfach oder hin und zurück, mit Reserve (ein Zehntel der Reichweite eines vollen Akkus, mindestens 20 km), und wie viel mehr Ladung sie sonst braucht. Die Strecke schätzt der Agent aus den Orten, die du nennst. |
+| Ladeverlauf | Die Ladevorgänge der letzten Tage (30, wenn du nichts anderes sagst): wann, wo, Akku vorher und nachher, Energie und Kosten, mit Summen |
+| Fahrmonat | Strecke, Fahrten, die Aufteilung dienstlich/privat/Arbeitsweg, Verbrauch, Kosten und die häufigsten Ziele, im Vergleich zum Vormonat |
+| Kilometerstand | Tachostand, dieser Monat und dieses Jahr, die Hochrechnung aufs Jahr und dein Leasing- oder Jahreskontingent, falls eingestellt |
+| Effizienz | Gemessener Verbrauch, die echte Reichweite daraus, der Vergleich mit dem Wert des Autos und der Verlauf nach Monaten |
 
-car_charging_history:
-  alias: Car charging history
-  description: >-
-    The car's charging sessions over the last days: when and where, state of
-    charge before and after, energy and cost. Use it for questions about
-    charging, charging cost or energy.
-  fields:
-    days:
-      description: How many days back to look. 30 if not given.
-      example: 30
-      selector:
-        number:
-          min: 1
-          max: 365
-  sequence:
-    - action: bavariandata.get_charging_sessions
-      data:
-        from: "{{ (now() - timedelta(days=days | default(30) | int)).date() | string }}"
-      response_variable: result
-    - variables:
-        answer: >
-          {% set ns = namespace(sessions=[]) %}
-          {% for s in result.sessions %}
-            {% set ns.sessions = ns.sessions + [{
-              'start': s.start, 'end': s.end,
-              'place': (s.location or {}).get('zone'),
-              'soc_before': s.soc_start, 'soc_after': s.soc_end,
-              'kwh_from_grid': s.grid_kwh, 'kwh_into_battery': s.energy_kwh,
-              'cost': (s.cost or {}).get('amount'),
-              'currency': (s.cost or {}).get('currency')}] %}
-          {% endfor %}
-          {{ {'sessions': ns.sessions} }}
-    - stop: Done
-      response_variable: answer
+Die Reichweite ist die [gemessene](DE-Feature-Efficiency-and-Range), wo es
+eine gibt, sonst die des Autos. Antworten kommen in der Entfernungseinheit
+deines Autos. Mit mehreren Autos fragt der Agent eines beim Namen ab oder alle.
 
-car_mileage:
-  alias: Car mileage
-  description: >-
-    The car's odometer, the distance driven this month and this year, the
-    last twelve months, its pace in km per day and, if one is set, where it
-    stands against its lease or yearly mileage allowance.
-  sequence:
-    - action: bavariandata.get_mileage_report
-      data: {}
-      response_variable: result
-    - variables:
-        answer: >
-          {{ {'odometer_km': result.odometer_km,
-              'this_month_km': result.this_month.km,
-              'this_year_km': result.this_year.km,
-              'km_per_day': result.km_per_day,
-              'projected_year_km': result.projected_year_km,
-              'months': result.months,
-              'allowance': result.allowance} }}
-    - stop: Done
-      response_variable: answer
-```
+**Was die KI sieht.** Die Werte oben und die Namen von Orten (deine Zonen,
+oder Adressen bei Fahrten, die woanders endeten). Nie die FIN, die Position
+des Autos, Fahrt-IDs oder Ladekurven: Die werden aus jeder Antwort entfernt.
+Am Auto können die Werkzeuge nichts tun; CarData liest nur. Mit einem
+Cloud-Agenten verlassen diese Werte dein Zuhause; ein lokaler Agent wie Ollama
+behält sie dort.
 
-**Was die KI sieht.** Genau das, was diese Skripte zurückgeben: Strecken,
-Verbrauch, Kosten, Ladezeiten und die Namen von Orten (deine Zonen, oder
-Adressen bei Fahrten, die woanders endeten). Sonst nichts, auch keine FIN: Die
-Skripte nennen jedes Feld einzeln, weil die rohen Antworten der Dienste die FIN
-in ihren IDs tragen. Mit einem Cloud-Agenten verlassen diese Werte dein
-Zuhause; ein lokaler Agent wie Ollama behält sie dort.
-
-Mit mehreren Autos (oder Konten) unter `data:` jedes Skripts `vin:` (und
-`entry_id:`) ergänzen und jedem Auto eigene drei Skripte geben, nach dem Auto
-benannt.
+*Die drei `car_…`-Skripte aus einer früheren Fassung dieser Seite eingerichtet?*
+Du kannst sie löschen; die Werkzeuge beantworten alles, was sie konnten.
 
 ## Nicht vergessen: nur lesend
 

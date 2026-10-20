@@ -100,13 +100,13 @@ each, because BMW counts per account. See [API quota](Feature-API-Quota).
 | Where | What to do |
 | --- | --- |
 | **The card** | One card per car: set `device:` (the picker offers each car by name) or `vin:`. With nothing set it picks the first car it finds. |
-| **Services** | Pass `vin:` to target one car. `bavariandata.fetch_telematic_data` without a VIN refreshes **every** car on the entry; the other `fetch_*` services pick one car, so name the VIN. With two accounts set up, also pass `entry_id:` — or a `vin:`, which identifies the account on its own. See [Services](Services-Reference). |
-| **Automations** | [Device triggers](Feature-Automations#device-triggers) belong to one car: pick the car, and only its events fire the automation. The `bavariandata_*` events carry `vin` and `entry_id`; filter on `trigger.event.data.vin`. The shipped [blueprints](Feature-Automations) fire for every car unless you add that condition. |
+| **Services** | Pick the car under **Vehicle** (`device_id:`), or pass `vin:`; either also identifies the account. A service that acts on one car refuses a call that names none and lists the cars; `fetch_telematic_data`, `get_charging_sessions`, `get_trips`, `get_coverage_report` and `import_statistics` read **every** car when none is named. See [Services](Services-Reference). |
+| **Automations** | [Device triggers](Feature-Automations#device-triggers) belong to one car: pick the car, and only its events fire the automation. The `bavariandata_*` events carry `vin`, `entry_id` and `vehicle` (the car's name); filter on `trigger.event.data.vin`. The charging-complete [blueprint](Feature-Automations) has a **Cars** filter and names the car; the others take one car's entities, so give each car its own automation. |
 | **The evcc bridge** | Topics are per VIN (`<prefix>/<vin>/soc`), so several cars share one prefix without colliding. Whether a car is published is set per car; generate each car's evcc block with `bavariandata.get_evcc_config` and its `vin`. |
-| **Wallbox meter & charging losses** | Per car: **Configure → Charging costs & history** asks which vehicle first. Give each car its own meter if each has its own wallbox; then both can charge at once and each estimate follows its own meter. Two cars sharing one meter still can't both claim it: while both charge, neither estimate follows it. The price applies to every car. |
+| **Wallbox meter & charging losses** | Per car: **Configure → Charging costs & history** asks which vehicle first. Give each car its own meter if each has its own wallbox; then both can charge at once and each estimate follows its own meter. One wallbox for both cars is fine: a second car starts with the first car's meter, and the meter counts for whichever car is charging at home. Only while **both** charge at home on it (cars of another account included) does neither claim it: each session is then billed from its own battery-side figure and neither estimate follows the meter. The price applies to every car. |
 | **Trip settings** | Per car: **Configure → Trips** asks which vehicle first, and each car keeps its own work zone, default type, commute stop tolerance, trip detection and route recording. Only **Resolve addresses** and **Trip-capture diagnostics** are shared. See [Settings](Settings-Reference#trips). |
 | **Debug logging** | The log level is one switch for the whole integration — it cannot be per account. Verbose logging stays on while **any** entry has it enabled, and logs every account's data while it is on. |
-| **Repairs & notifications** | Coverage and stream repairs name the car. The quota repair names neither account — with two set up, check the **API Quota Remaining** diagnostic entity on each debug device. |
+| **Repairs & notifications** | Coverage repairs name the car; the quota and stream repairs name the account by its title, which is its cars' names (an entry you renamed keeps your name). Each account's diagnostics device is named after it too. |
 
 **Settings per car.** Trips, Charging costs and the evcc bridge ask which
 vehicle first; the next screen starts with that car's own settings, and the
@@ -123,4 +123,21 @@ Removing one entry leaves the other running: its stream, services and card are
 untouched. The entry being removed takes its own stored history, coverage record
 and tire data with it, and clears any retained evcc topics for **every** car it
 ever had — including one that only ever streamed and never answered a basic-data
-request.
+request. Its cars' pictures go too.
+
+## Removing a car
+
+A car you sold, or that is now on someone else's BMW account, can be deleted on
+its own: **Settings → Devices & services → Devices**, open the car, and choose
+**Delete** from the ⋮ menu. That removes its entities and everything
+BavarianData kept for it: charging and trip history, the odometer log, the tire
+diagnosis, its long-term statistics, its pictures, its own settings (trips,
+wallbox meter, mileage allowance) and any retained evcc topics. The other cars
+on the account are untouched; the account reloads once while this happens. The
+account's diagnostics device can't be deleted this way, since it belongs to the
+account.
+
+When **Discover vehicles** (or `fetch_vehicle_mappings`) finds that BMW no
+longer lists a car for the account, a repair says so and points here. A car that
+is still on the account comes back with its next stream message, starting with
+an empty history.

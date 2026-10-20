@@ -115,13 +115,13 @@ Konten haben je 50, weil BMW pro Konto zählt. Siehe
 | Wo | Was zu tun ist |
 | --- | --- |
 | **Die Karte** | Eine Karte je Fahrzeug: `device:` setzen (die Auswahl bietet jedes Auto mit Namen an) oder `vin:`. Ohne Angabe wird das erste gefundene Fahrzeug genommen. |
-| **Dienste** | Mit `vin:` ein bestimmtes Auto ansprechen. `bavariandata.fetch_telematic_data` ohne FIN aktualisiert **alle** Fahrzeuge des Eintrags; die übrigen `fetch_*`-Dienste wählen eines aus, nenne dort also die FIN. Bei zwei eingerichteten Konten zusätzlich `entry_id:` angeben — oder eine `vin:`, die das Konto bereits eindeutig bestimmt. Siehe [Dienste](DE-Services-Reference). |
-| **Automatisierungen** | [Geräte-Auslöser](DE-Feature-Automations#geräte-auslöser) gehören zu einem Auto: Auto wählen, und nur seine Ereignisse lösen die Automation aus. Die `bavariandata_*`-Ereignisse enthalten `vin` und `entry_id`; filtere auf `trigger.event.data.vin`. Die mitgelieferten [Blueprints](DE-Feature-Automations) lösen sonst für jedes Fahrzeug aus. |
+| **Dienste** | Das Auto unter **Fahrzeug** wählen (`device_id:`) oder `vin:` angeben; beides bestimmt auch das Konto. Ein Dienst für ein einzelnes Auto lehnt einen Aufruf ohne Auto ab und nennt die Autos; `fetch_telematic_data`, `get_charging_sessions`, `get_trips`, `get_coverage_report` und `import_statistics` lesen ohne Angabe **alle** Autos. Siehe [Dienste](DE-Services-Reference). |
+| **Automatisierungen** | [Geräte-Auslöser](DE-Feature-Automations#geräte-auslöser) gehören zu einem Auto: Auto wählen, und nur seine Ereignisse lösen die Automation aus. Die `bavariandata_*`-Ereignisse enthalten `vin`, `entry_id` und `vehicle` (den Namen des Autos); filtere auf `trigger.event.data.vin`. Der [Blueprint](DE-Feature-Automations) für fertiges Laden hat einen Filter **Cars** und nennt das Auto; die übrigen nehmen die Entitäten eines Autos, also jedem Auto eine eigene Automation geben. |
 | **Die evcc-Brücke** | Topics laufen je FIN (`<prefix>/<vin>/soc`), mehrere Autos teilen sich also kollisionsfrei ein Präfix. Ob ein Auto veröffentlicht wird, stellst du je Auto ein; den evcc-Block je Fahrzeug erzeugt `bavariandata.get_evcc_config` mit dessen `vin`. |
-| **Wallbox-Zähler & Ladeverluste** | Je Fahrzeug: **Konfigurieren → Ladekosten & Verlauf** fragt zuerst nach dem Fahrzeug. Gib jedem Auto seinen eigenen Zähler, wenn jedes eine eigene Wallbox hat; dann können beide gleichzeitig laden, und jede Schätzung folgt ihrem Zähler. Teilen sich zwei Autos einen Zähler, kann ihn weiterhin keines beanspruchen: Laden beide, folgt keine Schätzung dem Zähler. Der Preis gilt für alle Autos. |
+| **Wallbox-Zähler & Ladeverluste** | Je Fahrzeug: **Konfigurieren → Ladekosten & Verlauf** fragt zuerst nach dem Fahrzeug. Gib jedem Auto seinen eigenen Zähler, wenn jedes eine eigene Wallbox hat; dann können beide gleichzeitig laden, und jede Schätzung folgt ihrem Zähler. Eine Wallbox für beide Autos ist kein Problem: Ein zweites Auto übernimmt den Zähler des ersten, und der Zähler zählt für das Auto, das gerade zu Hause lädt. Nur solange **beide** zu Hause daran laden (auch Autos eines anderen Kontos), beansprucht ihn keines: Jeder Ladevorgang wird dann mit seinem eigenen batterieseitigen Wert abgerechnet, und keine Schätzung folgt dem Zähler. Der Preis gilt für alle Autos. |
 | **Fahrteinstellungen** | Je Fahrzeug: **Konfigurieren → Fahrten** fragt zuerst nach dem Fahrzeug, und jedes Auto behält seine eigene Arbeitszone, seinen Standard-Typ, seine Toleranz für Zwischenstopps, Fahrterkennung und Routenaufzeichnung. Nur **Adressen auflösen** und die **Fahrt-Diagnoseaufzeichnung** gelten gemeinsam. Siehe [Einstellungen](DE-Settings-Reference#trips). |
 | **Debug-Protokollierung** | Der Log-Level ist ein Schalter für die ganze Integration — er kann nicht je Konto gelten. Die ausführliche Protokollierung bleibt aktiv, solange **irgendein** Eintrag sie anhat, und protokolliert währenddessen die Daten aller Konten. |
-| **Reparaturen & Hinweise** | Abdeckungs- und Stream-Reparaturen nennen das Fahrzeug. Die Kontingent-Reparatur nennt kein Konto — prüfe bei zwei Einträgen die Diagnose-Entität **Verbleibendes API-Kontingent** am jeweiligen Debug-Gerät. |
+| **Reparaturen & Hinweise** | Abdeckungs-Reparaturen nennen das Fahrzeug; Kontingent- und Stream-Reparaturen nennen das Konto mit seinem Titel, also den Namen seiner Autos (ein umbenannter Eintrag behält deinen Namen). Auch das Diagnose-Gerät jedes Kontos ist nach ihm benannt. |
 
 **Einstellungen je Fahrzeug.** Fahrten, Ladekosten und die evcc-Brücke fragen
 zuerst nach dem Fahrzeug; die nächste Seite beginnt mit den eigenen
@@ -140,4 +140,24 @@ Das Entfernen eines Eintrags lässt den anderen unberührt weiterlaufen: Stream,
 Dienste und Karte bleiben, wie sie sind. Der entfernte Eintrag nimmt seine
 gespeicherte Historie, seinen Abdeckungsstand und seine Reifendaten mit und
 räumt zurückgehaltene evcc-Topics für **jedes** Fahrzeug ab, das er je hatte —
-auch für eines, das nur gestreamt und nie Basisdaten geliefert hat.
+auch für eines, das nur gestreamt und nie Basisdaten geliefert hat. Auch die
+Bilder seiner Autos werden gelöscht.
+
+## Ein Fahrzeug entfernen
+
+<a id="removing-a-car"></a>
+
+Ein verkauftes Auto, oder eines, das jetzt im BMW-Konto eines anderen ist, lässt
+sich einzeln löschen: **Einstellungen → Geräte & Dienste → Geräte**, das Auto
+öffnen und im ⋮-Menü **Löschen** wählen. Das entfernt seine Entitäten und alles,
+was BavarianData dafür gespeichert hat: Lade- und Fahrtenverlauf, das
+Kilometerprotokoll, die Reifendiagnose, seine Langzeitstatistiken, seine Bilder,
+seine eigenen Einstellungen (Fahrten, Wallbox-Zähler, Kilometerbudget) und
+zurückgehaltene evcc-Topics. Die anderen Autos des Kontos bleiben unberührt; das
+Konto wird dabei einmal neu geladen. Das Diagnose-Gerät des Kontos lässt sich so
+nicht löschen, es gehört zum Konto.
+
+Stellt **Fahrzeuge suchen** (oder `fetch_vehicle_mappings`) fest, dass BMW ein
+Auto nicht mehr für das Konto führt, meldet eine Reparatur das und verweist
+hierher. Ein Auto, das noch im Konto ist, kommt mit seiner nächsten
+Stream-Nachricht zurück, mit leerem Verlauf.

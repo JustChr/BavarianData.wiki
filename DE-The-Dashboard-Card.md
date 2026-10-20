@@ -3,8 +3,8 @@
 > 🇬🇧 [English version](The-Dashboard-Card)
 
 Eine eigene **BavarianData Card** liegt der Integration bei und wird automatisch als
-Dashboard-*Ressource* registriert — es gibt keine Ressource von Hand hinzuzufügen,
-und sie wird bei jedem Update erneuert, damit Browser die neue Version laden.
+Dashboard-*Ressource* eingetragen. Von Hand musst du keine Ressource anlegen; bei
+jedem Update wird sie erneuert, damit der Browser die neue Version lädt.
 
 **Die Integration legt kein eigenes Dashboard an.** Die Registrierung macht die
 Karte *verfügbar*; wohin sie kommt, bestimmst du:
@@ -13,8 +13,8 @@ Karte *verfügbar*; wohin sie kommt, bestimmst du:
    hinzufügen**.
 2. Suche nach **BavarianData Card** und wähle sie aus — ein visueller Editor öffnet
    sich.
-3. Speichern. Die minimale Konfiguration findet das Auto selbst, es gibt also nichts
-   auszufüllen:
+3. Speichere. Schon die kürzeste Konfiguration findet das Auto selbst, auszufüllen
+   gibt es also nichts:
 
    ```yaml
    type: custom:bavariandata-card
@@ -80,10 +80,10 @@ oder Finger) dreht es einmal ganz herum. Das Bild folgt auch dem Auto:
   [Zeichnung von oben](#security--closures-cluster-closures) in der Ecke, mit dem
   offenen Teil hervorgehoben.
 - **Innenraum.** Der Sitz-Knopf wechselt zu einem 360°-Panorama des Innenraums;
-  ziehen, um sich umzusehen.
+  zum Umsehen ziehst du darüber.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-hero-badges.png" alt="Die Übersicht bei Nacht mit offener Tür, offenen Fenstern und entriegeltem Auto: Plaketten unter dem Namen, in der Ecke die Draufsicht mit der offenen Tür und den Fenstern hervorgehoben" width="360" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-hero-badges.png" alt="Die Übersicht bei Nacht mit offener Tür, offenen Fenstern und entriegeltem Auto: Abzeichen unter dem Namen, in der Ecke die Draufsicht mit der offenen Tür und den Fenstern hervorgehoben" width="360" />
 </p>
 
 <p align="center">
@@ -113,10 +113,12 @@ solange das Auto zu Hause mit verknüpftem Wallbox-Zähler lädt, und sonst BMWs
 Außerhalb einer Ladung heißt die Kachel *Ladezeit*, und sie wird ausgeblendet,
 wenn diese 0 ist.
 
-Ein Auto, das Daten der Hochvoltbatterie *und* Kraftstoffdaten sendet, ist ein
-Plug-in-Hybrid; Kraftstoffdaten allein machen es zum Benziner oder Diesel. Manche
-Benziner streamen trotzdem ein E-Ladeziel, das lässt ein Auto aber nie elektrisch
-erscheinen.
+Zuerst entscheiden BMWs Basisdaten: Sie nennen den Antrieb als elektrisch,
+Plug-in-Hybrid oder Verbrenner. Ohne sie ist ein Auto, das Daten der
+Hochvoltbatterie *und* Kraftstoffdaten sendet, ein Plug-in-Hybrid; Kraftstoffdaten
+allein machen es zum Benziner oder Diesel. Manche Benziner streamen trotzdem ein
+E-Ladeziel, das lässt ein Auto aber nie elektrisch erscheinen. Ein Benziner, der
+gar keinen Tank streamt, zeigt stattdessen seine Reichweite im Ring.
 
 Ein frisch eingerichtetes Auto hat noch nichts bewiesen und behält so lange das
 elektrische Layout. Ein Auto, das schon eine Weile sendet und **keine** der
@@ -132,6 +134,12 @@ in der YAML-Konfiguration der Karte.
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/wattfried-car.png" alt="Übersichtskarte eines BMW i5 mit Ladestand, Reichweite, Ladestatus und Kilometerstand" width="360" />
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-phev.png" alt="Übersicht eines Plug-in-Hybrids: der Ladering mit elektrischer Reichweite und Ladestatus daneben, darunter Kacheln für Tank, Gesamtreichweite, Ladeziel, Stecker und Kilometerstand" width="260" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-ice.png" alt="Übersicht eines Benziners: der Tankfüllstand im Ring, Restreichweite und die Liter im Tank daneben, darunter der Kilometerstand" width="260" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-bare.png" alt="Übersicht eines Autos, das keinen Antrieb bewiesen hat: die Reichweite in einem grauen Ring und der Kilometerstand daneben, nichts zum Laden" width="260" />
+</p>
+
 ```yaml
 type: custom:bavariandata-card
 ```
@@ -143,10 +151,10 @@ type: custom:bavariandata-card
 drivetrain: ice   # bev · phev · ice — weglassen für automatische Erkennung
 ```
 
-Die Ansichten Ladeverlauf, Batteriezustand und Effizienz beruhen auf Ladedaten. Bei
-einem Benziner oder Diesel sagen sie das — *Für dieses Fahrzeug gibt es hier nichts*
-—, statt leer zu bleiben, als wäre etwas kaputt. Wird das Auto doch geladen, setze
-**Antrieb**.
+Die Ansichten Ladeverlauf und Effizienz beruhen auf Ladedaten, deshalb zeigen sie bei
+einem Benziner oder Diesel stattdessen die [Kraftstoff-Ansicht](#fuel-view-fuel). Der
+Batteriezustand sagt *Für dieses Fahrzeug gibt es hier nichts*, statt leer zu
+bleiben, als wäre etwas kaputt. Wird das Auto doch geladen, setze **Antrieb**.
 
 Während einer Fahrt erscheint unten am Fahrzeugbild ein Abzeichen **Fahrt aktiv**
 mit Strecke und Minuten bisher; antippen für die vollständigen Attribute. Es folgt
@@ -190,12 +198,23 @@ stehen die Ladevorgänge mit ihrer Energie da. Ein ohne GPS geladener Ladevorgan
 trägt *Zuhause · angenommen*, einer, der bepreist wurde, während der Tarif kurz
 unbekannt war, *Teilpreis*.
 
+**Orte.** Ein Schalter **Ladevorgänge | Orte** oben zeigt statt der Ladevorgänge
+des Monats jeden Ort, an dem das Auto geladen hat: Besuche, AC oder DC, die
+durchschnittliche Leistung und die typische Standzeit. Tippe auf einen Ort für
+seinen besten Besuch, Minuten je 10 %, vorkonditioniert oder nicht und die
+Leistungskurven seiner letzten Besuche übereinander. Mit **Ladeorte merken** zeigt
+eine Landkarte, wo die Orte liegen. Orte umfassen den ganzen Verlauf, deshalb gibt
+es dort keine Monatsauswahl
+([siehe Ladeorte](DE-Feature-Charging-History-and-Cost#charging-places)).
+
 Ist **Konfigurieren → Solar & Energiequellen** eingerichtet, trägt ein zuordenbarer
 Ladevorgang zusätzlich ein Etikett **☀ 62 % Solar**, und aufgeklappt kommt eine Zeile
 *Energiequelle* mit den kWh je Quelle hinzu
 ([siehe Woher die Energie kam](DE-Feature-Charging-History-and-Cost#where-the-energy-came-from)).
 Ladevorgänge von vor der Einrichtung dieser Sensoren haben einfach kein Etikett — die
-Karte zeigt nie 0 %, wenn es eigentlich „nicht gemessen“ heißt.
+Karte zeigt nie 0 %, wenn es eigentlich „nicht gemessen“ heißt. Eine Ladung ganz ohne
+Solarstrom (etwa nachts) hat ebenfalls kein Etikett; ihre Aufteilung zeigt trotzdem, woher
+die Energie kam.
 
 ---
 
@@ -226,8 +245,8 @@ Werts sicher zu sein, zeigt sie *Lernt (n/10)* statt einer springenden Zahl
 
 <a id="efficiency--range-view-efficiency"></a>
 
-Wie weit das Auto mit der aktuellen Ladung wirklich kommt, über dem Verbrauch, auf
-dem dieser Wert beruht.
+Oben, wie weit das Auto mit der aktuellen Ladung wirklich kommt, darunter der
+Verbrauch, auf dem dieser Wert beruht.
 
 ```yaml
 type: custom:bavariandata-card
@@ -242,13 +261,17 @@ Sie zeigt die reale Reichweite von hier (und mit vollem Akku), den Vergleich mit
 Restreichweiten-Prognose des Autos, den gemessenen Verbrauch mit Seite des Ladegeräts
 und Fenster, den gemessenen Ladeverlust, wo ein Netzwert existiert, die nutzbare
 Kapazität, durch die geteilt wurde, deine Kosten pro 100 km mit dem Solaranteil des
-Monats und ein Balkendiagramm des Verbrauchs nach Kalendermonat — die Jahreszeiten,
-denn der Winterverbrauch liegt regelmäßig ein Drittel über dem Sommer.
-Bei einem Plug-in-Hybrid erklärt sie stattdessen, warum es keinen Verbrauch und keine
-Reichweite gibt ([warum](DE-Feature-Efficiency-and-Range#plug-in-hybride)).
+Monats und ein Balkendiagramm des Verbrauchs nach Kalendermonat. Daran siehst du
+die Jahreszeiten: Im Winter liegt der Verbrauch regelmäßig ein Drittel über dem
+Sommer.
+Bei einem Plug-in-Hybrid gibt es keinen Verbrauch und keine Reichweite aus dem
+Ladeverlauf ([warum](DE-Feature-Efficiency-and-Range#plug-in-hybride)); sie zeigt
+stattdessen BMWs eigene Werte über die Lebensdauer — den elektrischen Verbrauch mit
+Motor aus, den elektrisch gefahrenen Anteil, den Kraftstoff pro 100 km —, wo das Auto
+sie sendet, und erklärt sonst, warum sie leer ist.
 
-Alles wird aus dem Ladeverlauf gemessen — zwei Ladungen schließen eine Strecke und
-die hineingeflossene Energie ein —, daher verbraucht sie **kein API-Kontingent** und
+Alles wird aus dem Ladeverlauf gemessen — zwischen zwei Ladungen liegen eine
+Strecke und die Energie, die dafür nachgeladen wurde —, daher verbraucht sie **kein API-Kontingent** und
 übernimmt nie die Prognose des Autos
 ([wie gemessen wird](DE-Feature-Efficiency-and-Range)).
 
@@ -289,14 +312,55 @@ des Kilometerzählers (km oder mi).
 
 ---
 
+## Kraftstoff (`view: fuel`)
+
+<a id="fuel-view-fuel"></a>
+
+Die Tankvorgänge eines Benziners, Diesels oder Plug-in-Hybrids und was er dazwischen
+verbraucht. Bei einem Benziner oder Diesel zeigen die Ansichten Ladeverlauf und
+Effizienz das ebenfalls.
+
+```yaml
+type: custom:bavariandata-card
+view: fuel
+```
+
+Sie zeigt den Tank jetzt (Liter oder Prozent, mit der Reichweite), den
+Durchschnittsverbrauch der letzten 12 Monate, Strecke und Kraftstoff seit dem letzten
+Tanken und BMWs eigenen Wert über die Lebensdauer, wo das Auto seine OBFCM-Zähler
+sendet. Darunter jeder Tankvorgang: wann, der Kilometerstand, wie viel hineinging und
+der Verbrauch auf der Strecke, die er abgeschlossen hat.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-fuel.png" alt="Kraftstoff-Karte: der Tank jetzt in Litern und Prozent, der 12-Monats-Durchschnitt von 7,1 l/100 km, Strecke und Verbrauch seit dem Tanken und die Liste der Tankvorgänge, jeweils mit Kilometerstand, dem Verbrauch auf der abgeschlossenen Strecke und den getankten Litern" width="360" />
+</p>
+
+Es gibt keinen Tankbeleg zum Ablesen, deshalb erkennt die Karte einen Tankvorgang am
+Tank selbst: ein Anstieg um mindestens 5 L (8 % bei einem Auto, das nur Prozent
+streamt), während das Auto steht. Zwischen zwei Tankvorgängen ist das, was der Tank
+über die Kilometer des Zählers verloren hat, der Verbrauch, gezeigt für Strecken ab
+150 km. Das Auto meldet seinen Tankinhalt auf ein paar Liter genau, eine einzelne
+Strecke kann also um etwa einen Liter pro 100 km danebenliegen; verlässlich ist der
+Durchschnitt über mehrere. Ein Auto, das nur Prozent sendet, bekommt seine
+Tankvorgänge aufgelistet, aber kein l/100 km, weil sich Prozent ohne die Tankgröße
+nicht in Liter umrechnen lassen.
+
+Das Protokoll beginnt mit dem Tag des Updates, der erste Wert braucht also zwei
+Tankvorgänge. Es verbraucht **kein API-Kontingent**
+([Dienst](DE-Services-Reference#get_fuel_history)). Der Verbrauch steht immer in
+l/100 km, Strecken folgen der Einheit des Kilometerzählers.
+
+---
+
 ## Fahrten / Fahrtenbuch (`view: trips`)
 
 <a id="trips--driving-journal-view-trips"></a>
 
 Listet deine aufgezeichneten Fahrten, neueste zuerst, jeweils mit *von → nach*,
-Strecke, Dauer und einem Abzeichen geschäftlich/privat/Pendeln; tippe eine an für
-Verbrauch, Rekuperation und verbrauchten Ladezustand, zum Umordnen und — bei Fahrten,
-die mit **Route aufzeichnen** gespeichert wurden — für eine kleine Karte der Route
+Strecke, Dauer und einem Abzeichen geschäftlich/privat/Pendeln. Tippst du eine an,
+siehst du Verbrauch, Rekuperation und verbrauchten Ladezustand, kannst sie anders
+einstufen und — bei Fahrten, die mit **Route aufzeichnen** gespeichert wurden —
+eine kleine Karte der Route sehen
 (als saubere Linie mit Start- und Zielmarkierung; zum Zeichnen verlässt nichts deinen
 Browser). Über der Liste fasst eine **Monatsübersicht** die Strecke (mit Differenz zum
 Vormonat), die Aufteilung geschäftlich/privat/Pendeln, den Durchschnittsverbrauch,
@@ -308,7 +372,7 @@ begrenzt Liste, Monatsübersicht und die Schaltflächen **CSV** / **Bericht** au
 Kalendermonat. Blättere zurück für ältere Datensätze — der Verlauf wird standardmäßig
 zwei Jahre aufbewahrt
 ([Aufbewahrung](DE-Settings-Reference#charging-costs--history)), weit mehr, als ein
-Bildschirm auf einmal zeigen sollte. Vorwärts endet beim aktuellen Monat.
+Bildschirm auf einmal zeigen sollte. Vorwärts geht es bis zum aktuellen Monat.
 
 > Der **Durchschnittsverbrauch** wird aus dem Ladeverlauf und dem Kilometerstand
 > gemessen, nicht aus den Fahrten, und ist mit **ab Akku** oder **ab Steckdose**
@@ -348,7 +412,7 @@ Eine **Zielkarte**: Sie zeigt, wo deine Fahrten **enden**, und diese Markierunge
 **fassen sich beim Herauszoomen zu gezählten Blasen zusammen und teilen sich beim
 Hineinzoomen auf** — ein schneller Blick darauf, wohin du am häufigsten fährst. Gezeigt
 wird nur das Ende jeder Fahrt (der Start einer Fahrt ist das Ende der vorigen, beides zu
-zeigen zählte doppelt), was eine ehrliche Zählung „so oft hier angekommen“ ergibt.
+zu zeigen, würde doppelt zählen), was eine ehrliche Zählung „so oft hier angekommen“ ergibt.
 Klicke auf eine Blase, um hineinzuzoomen. Eine Leiste wechselt den Zeitraum — **Dieser
 Monat** (Standard), **3 Monate** oder **Alle**.
 
@@ -460,14 +524,14 @@ steering: right   # left · right — weglassen, um es aus BMWs Fahrzeugdaten zu
 ```
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-closures-rhd.png" alt="Sicherheit und Verschlüsse bei einem Rechtslenker: die Fahrertür rechts offen, ihr offenes Fenster auf der Tür gezeichnet, ein hinteres Fenster teilweise offen, das Auto entriegelt" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-closures-rhd.png" alt="Sicherheit & Öffnungen bei einem Rechtslenker: die Fahrertür rechts offen, ihr offenes Fenster auf der Tür gezeichnet, ein hinteres Fenster teilweise offen, das Auto entriegelt" width="300" />
 </p>
 
 ### Die Form des Autos
 
 Die Reifen- und die Öffnungs-Ansicht zeichnen eine BMW-Limousine, außer bei einem
 **MINI Countryman**: Der bekommt eine eigene Zeichnung, kantiger, mit
-Haubendeckel über die ganze Front, Dachreling und zweiteiligem Glasdach. Die
+einer Motorhaube, die die ganze Front umfasst, Dachreling und zweiteiligem Glasdach. Die
 Karte erkennt ihn am Modellnamen in BMWs Fahrzeugbasisdaten, einzustellen gibt es
 nichts. Um eine Form zu erzwingen, setze im visuellen Editor **Fahrzeugform**,
 oder:
@@ -568,9 +632,9 @@ die unter den Meldungen stehen, wenn das Fahrzeug sie sendet.
 | Schlüssel | Zweck |
 | --- | --- |
 | `type` | Immer `custom:bavariandata-card`. |
-| `view` | `charging`, `trips`, `map`, `health`, `efficiency` oder `equipment`. Weglassen für die Übersicht. |
+| `view` | `charging`, `trips`, `map`, `health`, `efficiency`, `mileage`, `fuel` oder `equipment`. Weglassen für die Übersicht. |
 | `cluster` | `electric`, `status`, `tire`, `usage`, `events`, `basic`, `contract`, `metadata`, `other`, `closures`. Zeigt die Liste einer Datengruppe (oder die besonderen Diagramme für Reifen und Öffnungen). |
-| `device` | Geräte-ID, um ein bestimmtes Fahrzeug festzulegen. Der visuelle Editor listet nur deine Fahrzeuge, nie das *CarData Debug Device*; eine Karte, die darauf eingestellt ist, zeigt stattdessen das erste Fahrzeug. |
+| `device` | Geräte-ID, um ein bestimmtes Fahrzeug festzulegen. Der visuelle Editor listet nur deine Fahrzeuge, nie das Diagnose-Gerät des Kontos (*BMW CarData*); eine Karte, die darauf eingestellt ist, zeigt stattdessen das erste Fahrzeug. |
 | `vin` | FIN, als Alternative zu `device`. |
 | `title` | Überschreibt den Titel der Karte. |
 | `image` | Überschreibt die Bild-Entität des Fahrzeugs. |
@@ -593,8 +657,8 @@ hast oder die Karte auf einen Helfer zeigen soll.
 
 ---
 
-> **Sieht das an deinem Auto richtig aus?** Die Karte wird hier nur an einem i5
-> gesehen. Ein Screenshot an einem anderen Modell ist das Nützlichste, was du schicken
+> **Sieht das an deinem Auto richtig aus?** Wir sehen die Karte nur an einem
+> i5. Ein Screenshot an einem anderen Modell ist das Nützlichste, was du schicken
 > kannst — besonders, wenn eine Ansicht leer bleibt, ein Wert falsch aussieht oder eine
 > erwartete Datengruppe fehlt.
 > [Poste ihn in den Discussions →](https://github.com/JustChr/BavarianData/discussions)
