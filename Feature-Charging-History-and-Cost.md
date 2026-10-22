@@ -41,6 +41,21 @@ from a genuinely slow charge. The bound applies to the total rather than to each
 step, so a charge held back while a SoC reading is pending recovers in full the
 moment it lands. Where SoC or capacity is unknown, no bound applies.
 
+That includes a car that sleeps through its charge and sends the new level only
+with the end of it: the charge is settled against that reading once more when it
+closes. The energy held back keeps the solar, home-battery and grid split and the
+price of the moment it was charged, so a night charge released at sunrise is
+still counted as grid.
+
+**With a wallbox meter bound, the meter is the bound instead** (at home, where
+it counts the charge). The figure is then what the car reported, but never
+more than the meter counted. That lifts a charge the car sent no new SoC for,
+which the SoC bound would have held at the margin, and trims power the car last
+reported but the wallbox no longer delivered, for example through a power cut.
+The SoC bound comes back while the meter hasn't counted anything yet, and when
+it counted less than the SoC rise proves: then it is stuck or measures
+something else. Since 0.9.22; charges stored before keep their figure.
+
 The bound needs a SoC reading **taken during the session**. Not every car streams
 one: where the only state of charge available comes from the REST snapshot it
 never changes between charges, and a rise of zero would bound every session at
@@ -227,6 +242,10 @@ delivered. Two ways to reconcile:
 A session charged while the price was briefly unknown is flagged `partial`
 rather than silently understated. The month's cost is flagged `partial` too
 when it leaves out a charge with no cost at all, such as one away from home.
+Metered home charges stored before v0.9.22 can carry the flag as well: an
+older version left part of their energy out of the split and the cost, and
+since its price was never recorded, the missing kWh are listed as unpriced
+(`unpriced_kwh`) instead of guessed.
 
 ## Importing past charges from BMW
 

@@ -46,6 +46,24 @@ einzelnen Schritt, daher holt eine zurückgehaltene Ladung, die auf einen
 Ladezustandswert wartet, alles wieder auf, sobald er eintrifft. Sind Ladezustand
 oder Kapazität unbekannt, gilt keine Grenze.
 
+Das gilt auch für ein Auto, das während der Ladung schläft und den neuen
+Ladezustand erst mit dem Ende der Ladung schickt: Beim Abschluss wird die Ladung
+noch einmal gegen diesen Wert verrechnet. Die zurückgehaltene Energie behält die
+Aufteilung nach PV, Hausbatterie und Netz und den Preis des Moments, in dem sie
+geladen wurde, sodass eine Nachtladung, die erst bei Sonnenaufgang freigegeben
+wird, trotzdem als Netzstrom zählt.
+
+**Mit einer verknüpften Wallbox ist stattdessen ihr Zähler die Grenze** (zu
+Hause, wo er die Ladung misst). Der Wert ist dann das, was das Auto gemeldet
+hat, aber nie mehr, als der Zähler gezählt hat. Das hebt eine Ladung an, für die
+das Auto keinen neuen Ladezustand geschickt hat und die die Ladezustands-Grenze
+beim Spielraum festgehalten hätte, und es kürzt Leistung, die das Auto zuletzt
+gemeldet hat, die Wallbox aber nicht mehr geliefert hat, etwa bei einem
+Stromausfall. Die Ladezustands-Grenze gilt wieder, solange der Zähler noch nichts
+gezählt hat und wenn er weniger gezählt hat, als der Anstieg des Ladezustands
+beweist: Dann hängt er oder misst etwas anderes. Seit 0.9.22; bereits
+gespeicherte Ladungen behalten ihren Wert.
+
 Die Grenze braucht einen Ladezustandswert, **der während des Ladevorgangs
 gemessen** wurde. Nicht jedes Auto streamt einen: Stammt der einzige verfügbare
 Ladezustand aus dem REST-Snapshot, ändert er sich zwischen den Ladungen nie, und
@@ -255,7 +273,11 @@ Netz geliefert hat. Zwei Wege, das auszugleichen:
 Ein Ladevorgang, während dem der Preis kurz unbekannt war, wird als `partial`
 markiert, statt stillschweigend zu niedrig auszufallen. Auch die Kosten des Monats
 werden als `partial` markiert, wenn sie eine Ladung ganz ohne Kosten auslassen,
-etwa eine unterwegs.
+etwa eine unterwegs. Auch gemessene Ladungen zu Hause, die vor v0.9.22
+gespeichert wurden, können so markiert sein: Eine ältere Version hat einen Teil
+ihrer Energie nicht in Aufteilung und Kosten übernommen. Weil der Preis dafür nie
+erfasst wurde, stehen die fehlenden kWh als nicht bepreist (`unpriced_kwh`) da,
+statt geschätzt zu werden.
 
 <a id="importing-past-charges-from-bmw"></a>
 

@@ -100,6 +100,31 @@ Usually not a fault. Check three things:
    but its entity doesn't follow, that's a bug — open an issue with the
    diagnostics attached.
 
+## A field the portal lists never shows up
+
+<a id="field-never-arrives"></a>
+
+The BMW and MINI portals list every data point for every car, including ones
+your car never sends. Ticking a field in Data Selection lets BMW pass it on; it
+doesn't make the car measure or report it. Some fields BMW answers only with
+placeholder values, and BavarianData creates no sensor from those.
+
+Known cases:
+
+- **Tire diagnosis on iDrive 6 cars.** BMW's Digital Tyre Diagnosis isn't
+  available on iDrive 6, so the tire-condition fields stay empty
+  ([#174](https://github.com/JustChr/BavarianData/issues/174)). Since 0.9.22 no
+  tire-diagnosis sensors are created for those cars.
+- **Tank level on petrol MINIs** ([#100](https://github.com/JustChr/BavarianData/issues/100)).
+- **Tire pressure on the MINI Cooper SE (F56)**, although its sensors are fitted
+  ([#180](https://github.com/JustChr/BavarianData/discussions/180)).
+
+To see which of your selected fields your car really delivers, run
+[`get_coverage_report`](Services-Reference#get_coverage_report), or check the
+field in the [diagnostics](#download-diagnostics). A field that never arrives
+there can't be fixed in BavarianData. A field that arrives but whose entity
+doesn't follow is a bug: open an issue with the diagnostics attached.
+
 ## A sensor shows an absurd value, or reads unknown after an update
 
 <a id="sensor-value-looks-wrong"></a>
@@ -314,9 +339,21 @@ It produces two things:
   **config folder** — one JSON record per message, so a drive can be replayed
   offline while testing detector changes.
 
-Both contain **GPS coordinates and your VIN**. Share them only with the
-maintainers (e.g. attached to a GitHub issue you're comfortable making), and
-delete the capture file when you're done. It stops growing at ~25 MB.
+Both contain **GPS coordinates and your VIN**. Don't send them as they are,
+not even privately. Scrub the capture file first with
+[`anonymize_capture.py`](https://github.com/JustChr/BavarianData/blob/main/tools/anonymize_capture.py)
+(plain Python, nothing to install):
+
+```
+python anonymize_capture.py bavariandata_trip_capture.ndjson trip.ndjson
+```
+
+It replaces the VIN, shifts every position and time (distances and gaps stay
+exact) and drops address and destination fields. Search `trip.ndjson` for your
+VIN, including its last 7 characters, and for your street and town, then attach
+it to your issue or discussion. Delete the original when you're done; it stops
+growing at ~25 MB. The log lines aren't scrubbed by the script, so share those
+only with the VIN and coordinates removed by hand.
 
 ## No dashboard appears after setup
 
