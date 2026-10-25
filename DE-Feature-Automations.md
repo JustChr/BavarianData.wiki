@@ -57,7 +57,7 @@ Diese Auslöser sollen genau einmal auslösen, und nie fälschlich:
   darunter) ist ein angestecktes Auto, das aufgehört hat, fertig und nicht
   hängengeblieben.
 - **Früh abstecken ist keine Unterbrechung.** *Laden vor dem Ziel beendet*
-  braucht das Kabel noch zwei Minuten nach dem Stopp, also löst eine kurze Pause,
+  braucht das Kabel noch fünf Minuten nach dem Stopp, also löst eine kurze Pause,
   die von selbst weiterläuft, oder ein Abstecken durch den Fahrer nicht aus.
 - **Solar- und preisgesteuertes Laden pausiert absichtlich.** Wenn ein
   Laderegler (evcc, der Solarmodus einer Wallbox) das Laden stoppt und wieder
@@ -268,44 +268,10 @@ importieren** mit der Raw-URL von GitHub:
 
 ## Assist nach dem Auto fragen
 
-Mit einem KI-Gesprächsagenten hinter Assist (OpenAI, Google, Anthropic oder
-Ollama) beantwortet Assist Fragen wie *„Muss ich laden, bevor ich nach München
-und zurück fahre?“*, *„Ist das Auto abgeschlossen?“*, *„Was hat das Laden diesen
-Monat gekostet?“* oder *„Liege ich beim Leasing im Plan?“*. BavarianData bringt
-dafür eigene Werkzeuge mit. Sie lesen dasselbe wie die Karte und kosten
-**kein API-Kontingent**.
-
-Einmal einschalten: deine KI-Integration unter **Einstellungen → Geräte &
-Dienste** öffnen, ihren Gesprächsagenten **konfigurieren** und unter
-*Home Assistant steuern* neben *Assist* auch **BavarianData** ankreuzen.
-Freigeben musst du nichts, Skripte braucht es keine. Die Integration *Model
-Context Protocol Server* von Home Assistant bietet dieselbe Auswahl, damit
-können auch KI-Apps am Rechner fragen.
-
-Die Werkzeuge:
-
-| Werkzeug | Beantwortet |
-|---|---|
-| Fahrzeugstatus | Akku, Laden (Leistung, Minuten bis zum Ziel), Reichweite, die Zone, in der es steht, ob es gerade fährt, alles, was offen oder unverriegelt ist |
-| Reichweitencheck | Ob eine Fahrt in die Restreichweite passt, einfach oder hin und zurück, mit Reserve (ein Zehntel der Reichweite eines vollen Akkus, mindestens 20 km), und wie viel mehr Ladung sie sonst braucht. Die Strecke schätzt der Agent aus den Orten, die du nennst. |
-| Ladeverlauf | Die Ladevorgänge der letzten Tage (30, wenn du nichts anderes sagst): wann, wo, Akku vorher und nachher, Energie und Kosten, mit Summen |
-| Fahrmonat | Strecke, Fahrten, die Aufteilung dienstlich/privat/Arbeitsweg, Verbrauch, Kosten und die häufigsten Ziele, im Vergleich zum Vormonat |
-| Kilometerstand | Tachostand, dieser Monat und dieses Jahr, die Hochrechnung aufs Jahr und dein Leasing- oder Jahreskontingent, falls eingestellt |
-| Effizienz | Gemessener Verbrauch, die echte Reichweite daraus, der Vergleich mit dem Wert des Autos und der Verlauf nach Monaten |
-
-Die Reichweite ist die [gemessene](DE-Feature-Efficiency-and-Range), wo es
-eine gibt, sonst die des Autos. Antworten kommen in der Entfernungseinheit
-deines Autos. Mit mehreren Autos fragt der Agent eines beim Namen ab oder alle.
-
-**Was die KI sieht.** Die Werte oben und die Namen von Orten (deine Zonen,
-oder Adressen bei Fahrten, die woanders endeten). Nie die FIN, die Position
-des Autos, Fahrt-IDs oder Ladekurven: Die werden aus jeder Antwort entfernt.
-Am Auto können die Werkzeuge nichts tun; CarData liest nur. Mit einem
-Cloud-Agenten verlassen diese Werte dein Zuhause; ein lokaler Agent wie Ollama
-behält sie dort.
-
-*Die drei `car_…`-Skripte aus einer früheren Fassung dieser Seite eingerichtet?*
-Du kannst sie löschen; die Werkzeuge beantworten alles, was sie konnten.
+Lieber fragen *„Ist das Auto abgeschlossen?“* oder *„Muss ich laden, bevor ich
+nach München fahre?“*, statt eine Automation zu bauen? Die Werkzeuge von
+BavarianData für Assist und KI-Agenten haben eine eigene Seite:
+[Assist & KI nach dem Auto fragen](DE-Feature-Assist-and-AI).
 
 ## Nicht vergessen: nur lesend
 
