@@ -489,19 +489,25 @@ Versionen nannten nur die Zahl). Die wichtigsten:
 | --- | --- | --- |
 | CU-104 | Keine Berechtigung für dieses Auto | Das Auto ist deinem Konto nicht zugeordnet oder nicht telematikfähig. Prüfe, ob es in BMWs CarData-Portal steht. |
 | CU-105 / CU-121 | Der Telemetrie-Container ist unbekannt oder fehlerhaft | Konfigurieren → Verbindung → **Telemetrie-Container zurücksetzen** ([Einstellungen](DE-Settings-Reference#das-menü-konfigurieren)), dann erneut abrufen. |
-| CU-400 | Fehlerhafte Anfrage | BMW lehnt ein Feld eines Containers ab und damit den ganzen Abruf. Seit dem 16. Okt. 2026 tut es das für die Serviceumfänge (Condition Based Service), bei allen bisher gesehenen Autos. Sie kommen aus einem eigenen Container, also bleiben nur sie veraltet, solange BMW sie ablehnt; das Protokoll meldet es als Warnung. Schlägt ein anderer Abruf mit CU-400 fehl, melde es in einem Issue. |
+| CU-400 | Fehlerhafte Anfrage | BMW lehnt ein Feld eines Containers ab und damit den ganzen Abruf. Ab dem 16. Okt. 2026 tat es das etwa eine Woche lang für die Serviceumfänge (Condition Based Service), bei allen Autos; seit spätestens 26. Okt. liefert BMW sie wieder. Sie kommen weiter aus einem eigenen Container, also bleiben nur sie veraltet, falls BMW sie wieder ablehnt; das Protokoll meldet es als Warnung. Schlägt ein anderer Abruf mit CU-400 fehl, melde es in einem Issue. |
 | CU-429 | Zu viele Anfragen | Siehe [Kontingent aufgebraucht](#quota-exhausted) unten. |
 
 Der Stream ist von keinem davon betroffen.
 
-**HTTP 502 oder 503 mit einer HTML-Seite** (`502 Bad Gateway … nginx`) und
-ohne `CU-`-Code heißt: BMWs vorgelagerter Server hat den Dienst dahinter nicht
+**HTTP 502 (Bad Gateway) oder 503** ohne `CU-`-Code (Versionen vor
+v0.9.23-beta.5 protokollierten die ganze HTML-Seite des Servers) heißt: BMWs vorgelagerter Server hat den Dienst dahinter nicht
 erreicht. Das ist ein Ausfall bei BMW, kein Fehler in deiner Einrichtung.
 Zeigt das CarData-Portal zur selben Zeit Fehler für dein Auto, ist das die
 Bestätigung. Jeder Versuch verbraucht trotzdem Kontingent, also nicht immer
 wieder abrufen; die tägliche Aktualisierung versucht es erneut, und der Stream
-liefert meist weiter. (Ende Oktober 2026 gab es so einen Ausfall tagelang in
+liefert meist weiter. (Vom 23. bis 26. Okt. 2026 gab es so einen Ausfall in
 mehreren Ländern.)
+
+Bleibt der Stream nach so einem Ausfall verbunden, sendet aber nichts, auch
+nicht nach einem Ver- oder Entriegeln in der App, sieh dir die Stream-Seite des
+Autos im Portal an: Der Ausfall im Oktober 2026 hat bei manchen Autos die
+Datenauswahl gelöscht. Speichere sie erneut oder starte **Konfigurieren →
+Gestreamte Daten auswählen**, dann liefert der Stream innerhalb einer Minute.
 
 Bei einem anderen Code oder ohne Code [eröffne ein Issue](#wo-es-hilfe-gibt)
 mit der Zeile; ersetze vorher die FIN im Pfad durch `…`.
