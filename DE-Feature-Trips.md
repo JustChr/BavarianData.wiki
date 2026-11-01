@@ -124,7 +124,7 @@ zeigt **Konfigurieren → Fahrten** für dieses Auto einen zweiten Bildschirm,
 **Route vom Handy**:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips-phone.png?v=2026-10-12" alt="Der Bildschirm Route vom Handy mit seinen zwei Feldern, Handy und Handy ist im Auto, beide leer" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips-phone.png?v=2026-10-27" alt="Der Bildschirm Route vom Handy mit seinen vier Feldern, Handy, Handy ist im Auto, Zweites Handy und Zweites Handy ist im Auto, alle leer" width="460" />
 </p>
 
 - **Handy**: der `device_tracker` des Handys. Seine Positionen während der Fahrt
@@ -136,6 +136,12 @@ zeigt **Konfigurieren → Fahrten** für dieses Auto einen zweiten Bildschirm,
   `bavariandata.mark_trip_start`, die Fahrt bekommt ihre Startzeit also ohne
   Automation. Behalten werden nur Positionen, solange er an ist. Ohne ihn gelten
   die Positionen von der Startmarkierung der Fahrt bis zur Ankunft.
+- **Zweites Handy** / **Zweites Handy ist im Auto** (beide optional): dasselbe
+  Paar für eine zweite Person am Steuer, etwa den Partner. Jedes Handy sammelt
+  seine eigenen Positionen. Waren beide Handys dabei, zeichnet das erste die
+  Route; die des zweiten gilt, wenn das erste zu Hause blieb oder woanders
+  endete. Schaltet einer der beiden Sensoren ein, setzt das die Startmarkierung,
+  die früheste zählt. Bleibt das zweite Paar leer, ändert sich nichts.
 
 Was das Auto sagt, hat Vorrang:
 

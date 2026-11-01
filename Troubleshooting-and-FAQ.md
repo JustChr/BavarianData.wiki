@@ -163,6 +163,21 @@ and follows every lock/unlock within seconds, with the same `Secured` / `Locked`
 / `Partially locked` / `Unlocked` values. See
 [Which lock entity to use](Feature-Entities-and-Devices#which-lock-entity-to-use).
 
+## The fuel in litres never changes
+
+<a id="fuel-litres-never-change"></a>
+
+BMW's side, and not a fault. Some cars (a 530e plug-in hybrid, for one) send the
+fuel in litres (`vehicle.drivetrain.fuelSystem.remainingFuel`) only with their
+occasional Teleservice call, while the fuel level in percent
+(`vehicle.drivetrain.fuelSystem.level`) arrives with every drive. The litres can
+then sit unchanged for weeks. BMW's own CarData export shows the same old value,
+stamped with the last Teleservice call.
+
+BavarianData ignores litres that are more than a day older than the fuel level.
+The Fuel view then shows the level and finds refuels in it. Consumption between
+refuels is worked out in litres, so on such a car it stays empty.
+
 ## A second car's REST-only values are frozen
 
 Fixed in **v0.9.11-beta.2**. Before it, an account with more than one vehicle
@@ -462,6 +477,25 @@ resources are delivered with the Lovelace config instead and are loaded before
 any dashboard renders.
 
 [fe18728]: https://github.com/home-assistant/frontend/issues/18728
+
+## The card shows names like `no_vehicle_title` instead of text
+
+<a id="card-shows-key-names"></a>
+
+Symptom: the card draws, but every label is a technical name with underscores
+(`no_vehicle_title`, `tires` …) instead of words.
+
+The card keeps its texts in a second file, `bavariandata-card-translations.js`,
+which it loads from beside itself. Here that second file didn't arrive. The
+browser console says so with the line *BavarianData card: could not load its
+translations*.
+
+1. **Hard-refresh the browser**, or reset the app's frontend cache (see
+   [the mobile-app section](#custom-element-doesnt-exist-app)).
+2. Open your Home Assistant address with
+   `/bavariandata/bavariandata-card-translations.js` appended. A 404 there is
+   the same **reverse proxy** problem as in test 2 above: it has to forward
+   everything under `/bavariandata/`.
 
 ## A fetch fails with "HTTP 400" or another HTTP error
 

@@ -168,6 +168,22 @@ und folgt jedem Ver- und Entriegeln innerhalb von Sekunden, mit denselben Werten
 `Gesichert` / `Verriegelt` / `Teilweise verriegelt` / `Entriegelt`. Siehe
 [Welche Verriegelungs-Entität verwenden](DE-Feature-Entities-and-Devices#which-lock-entity-to-use).
 
+## Die Tankfüllung in Litern ändert sich nie
+
+<a id="fuel-litres-never-change"></a>
+
+Liegt an BMW und ist kein Fehler. Manche Autos (etwa ein 530e Plug-in-Hybrid)
+senden die Tankfüllung in Litern (`vehicle.drivetrain.fuelSystem.remainingFuel`) nur
+mit ihrem gelegentlichen Teleservice-Anruf, den Tankfüllstand in Prozent
+(`vehicle.drivetrain.fuelSystem.level`) dagegen bei jeder Fahrt. Die Liter stehen
+dann wochenlang still. BMWs eigener CarData-Export zeigt denselben alten Wert, mit
+dem Zeitstempel des letzten Teleservice-Anrufs.
+
+BavarianData lässt Liter weg, die mehr als einen Tag älter sind als der Füllstand.
+Die Ansicht Kraftstoff zeigt dann den Füllstand und findet Tankstopps darin. Der
+Verbrauch zwischen Tankstopps wird in Litern berechnet und bleibt bei einem solchen
+Auto leer.
+
 ## Die REST-Werte eines zweiten Fahrzeugs sind eingefroren
 
 Behoben in **v0.9.11-beta.2**. Davor wurde bei Konten mit mehreren Fahrzeugen
@@ -476,6 +492,24 @@ dagegen mit der Lovelace-Konfiguration ausgeliefert und geladen, bevor ein Dashb
 angezeigt wird.
 
 [fe18728]: https://github.com/home-assistant/frontend/issues/18728
+
+## Die Karte zeigt Namen wie `no_vehicle_title` statt Text
+
+<a id="card-shows-key-names"></a>
+
+Symptom: Die Karte erscheint, aber jede Beschriftung ist ein technischer Name mit
+Unterstrichen (`no_vehicle_title`, `tires` …) statt Wörtern.
+
+Die Karte hat ihre Texte in einer zweiten Datei, `bavariandata-card-translations.js`, die
+sie von ihrem eigenen Ort nachlädt. Hier ist diese zweite Datei nicht angekommen. Die
+Browser-Konsole sagt das mit der Zeile *BavarianData card: could not load its translations*.
+
+1. **Lade den Browser hart neu** oder setze den Frontend-Cache der App zurück (siehe
+   [den Abschnitt zur App](#custom-element-doesnt-exist-app)).
+2. Öffne deine Home-Assistant-Adresse mit angehängtem
+   `/bavariandata/bavariandata-card-translations.js`. Ein 404 dort ist dasselbe
+   **Reverse-Proxy**-Problem wie in Test 2 oben: Er muss alles unter `/bavariandata/`
+   weiterleiten.
 
 ## Ein Abruf schlägt mit „HTTP 400“ oder einem anderen HTTP-Fehler fehl
 
