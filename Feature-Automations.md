@@ -24,6 +24,8 @@ your car, and choose from the list. No YAML and no entity names needed.
 | **Plugged in but not charging** | a cable is in, nothing is charging, and the car is below its charging target, for the chosen time | how long (default 15 minutes) |
 | **Charging started** | a charging session begins | — |
 | **Charging completed (target reached)** | a session ends at or above the target | — |
+| **Charging paused, cable still in** | charging stops short of the target with the cable in, for more than 2 minutes | — |
+| **Charging resumed** | a paused charge carries on within 5 minutes (still the same session) | — |
 | **Charging stopped before the target, cable still in** | a session ends short of the target while the cable is still plugged in | — |
 | **Preconditioning started** | the car starts heating or cooling itself | — |
 | **Preconditioning finished** | the car stops heating or cooling itself | — |
@@ -34,6 +36,15 @@ your car, and choose from the list. No YAML and no entity names needed.
 charging target, and the session ends there. To act at a different level, say
 70 % on a wallbox with no limit of its own, use a numeric state trigger on the
 battery level entity.
+
+**When a charge counts as ended.** When the car reports the charge as
+*ended*, the session closes and its events fire at once. A stop short of the
+target with the cable still in is first a **pause**: after 2 minutes (a
+shorter dip is the data stream, not the car) *Charging paused* fires, and if
+it carries on within 5 minutes, *Charging resumed*. The charging history
+keeps it as one session. Only after 5 minutes stopped does
+the session end, as *stopped before the target*. A stop at the target ends
+the session after the 2 minutes; unplugging ends it at once.
 
 **Only the triggers your car can fire are listed.** A car that never sent a lock
 state gets no *Parked and left unlocked*; the zone triggers need the car's
@@ -132,6 +143,8 @@ Events**). Each carries `vin`, `entry_id` and `vehicle` (the car's name).
 | `bavariandata_charging_stopped` | a session ends (any reason) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `complete` (`true` when it reached its target) |
 | `bavariandata_charging_complete` | a session ends **at/above** the target SoC, also one that finished while Home Assistant was restarting | as `charging_stopped` |
 | `bavariandata_charging_interrupted` | a session ends short of the target with the cable still in | as `charging_stopped`, plus `reason` |
+| `bavariandata_charging_paused` | charging stops short of the target with the cable in, for more than 2 minutes | `soc`, `target_soc`, `status` |
+| `bavariandata_charging_resumed` | a paused charge carries on (the same session) | `soc`, `target_soc`, `status` |
 | `bavariandata_zone_arrived` | a drive ends inside a zone | as the *Arrived at a zone* trigger |
 | `bavariandata_zone_left` | a drive leaves the zone it started in | as the *Left a zone* trigger |
 | `bavariandata_trip_ended` | a drive is recorded, in a zone or not | as the *Trip ended* trigger |
@@ -171,8 +184,21 @@ so the burst is complete by then. Things to know:
 
 ## Starter blueprints
 
-Eight starter automations ship with the integration. Import them via **Settings →
-Automations → Blueprints → Import Blueprint** with the raw GitHub URL:
+Nine starter automations ship with the integration. **They're already
+installed**: find them under **Settings → Automations & scenes → Blueprints**,
+pick one and fill in the form. Each update of the integration brings their
+latest version, and automations made from them pick it up at once. A blueprint
+you changed by hand is left as it is from then on.
+
+The ones that message you take your **phones** from a list (the devices of the
+Home Assistant Companion app). A notification service typed in before the list
+existed stays under **Older setting** and keeps working.
+
+Before v0.9.25 they had to be imported by URL. Home Assistant keeps those copies
+in a folder of their own, so each one you imported appears **twice** in the
+list. Both are updated. Once no automation uses the older copy, you can delete
+it; its ⋮ menu in the list shows which automations use it. Removing the
+integration leaves every copy, so an automation made from one keeps working.
 
 - **Stop charging at target %** —
   [`stop_charge_at_target.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/stop_charge_at_target.yaml).
@@ -183,9 +209,50 @@ Automations → Blueprints → Import Blueprint** with the raw GitHub URL:
   [`notify_charging_complete.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/notify_charging_complete.yaml).
   Sends one message when a session ends, either only when the car reached its
   target or on any end. The title names the car, and **Cars** limits it to the
-  ones you pick (empty: every car). Re-import it to get the car filter. Until
+  ones you pick (empty: every car). Until
   v0.9.20 a charge that reached its target sent two messages when *Only when
   target reached* was off.
+- **Charging on the lock screen** —
+  [`charging_lock_screen.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/charging_lock_screen.yaml).
+  While the car charges, your phone's lock screen shows a card: the battery as
+  a bar up to the target, the battery level with the target and the charging
+  power, and a countdown to the target that the phone runs by itself.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charging.png?v=2026-11-03" alt="A Live Activity on an iPhone lock screen: the car's name, 75 → 80 % · 10.2 kW in the corner, a countdown of 21:55 to the target and the battery bar nearly up to the target" width="420" />
+
+  On an iPhone with a Dynamic Island, the countdown runs there too; touch and
+  hold it for the whole card.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-island.png?v=2026-11-03" alt="The iPhone's Dynamic Island while the car charges: the charging car icon on the left, a countdown of 3:52:43 to the target on the right" width="300" />
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-island-expanded.png?v=2026-11-03" alt="The Dynamic Island held open: the car's name, → 85 % · +1.8 kWh under it, a countdown of 17:54 and the battery bar nearly up to the target" width="420" />
+
+  If the car stops short of the target with the cable still in, the countdown
+  stops at once and the card shows ⏸, since the car may carry on by itself;
+  when it does, the countdown comes back. When the charge ends, the card shows ✓ and the level reached (or, short of
+  the target, both), what went in, how long it took (and the cost, with a
+  tariff set), then clears itself after the minutes you set. It refreshes
+  every few minutes (*Update every*), and at once when the charging power
+  changes by a tenth or more; after a restart it picks up a charge that is
+  still running. The card uses symbols and units
+  rather than words, so it reads the same in every language.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-11-04" alt="The same card once a charge stopped short of its target: 82 % / 85 % · +2.7 kWh · 0.66 EUR · 21 min, 82 % in the corner, the bar nearly at the target" width="420" />
+
+  The Dynamic Island keeps the level reached until the card clears.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-island-charged.png?v=2026-11-04" alt="The Dynamic Island after the charge: a battery with a check mark on the left, 82 % on the right" width="300" />
+
+  - Needs the Companion app with **Live Activities** (iPhone: iOS 17.2 and
+    Home Assistant 2026.7 or later) or **Live Updates** (Android 16 or later).
+  - The countdown is the integration's own **time to target**, known while
+    charging at home. Away from home the card has no countdown; on an iPhone
+    it then shows the target and the energy so far in its place.
+  - BMW often sends the car's charging power late, sometimes not for an hour.
+    Pick your wallbox's power sensor in *Wallbox power*, and while the car is at
+    home and the wallbox draws power, the card shows the wallbox's figure.
+  - An iPhone ends a Live Activity after 8 hours; on a longer charge the next
+    refresh starts a new one.
 - **Mirror the charging cable into a switch** —
   [`plug_to_switch.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/plug_to_switch.yaml).
   Turns a switch on when the cable goes in at home and off when it comes out.

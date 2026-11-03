@@ -82,7 +82,7 @@ tut dasselbe.)
   wenn seine Felder im Portal angekreuzt sind.
 - **Nur primäre Fahrzeuge werden hinzugefügt.** Ein Auto, das BMW für das Konto mit dem
   Status SECONDARY führt, wird nicht übernommen.
-- **Es kostet Kontingent, einmal pro Auto.** Zwei Anfragen aus den 50 pro 24 h,
+- **Es kostet Kontingent, einmal pro Auto.** Zwei Anfragen aus den 50 pro Tag,
   nur wenn ein neues Auto gefunden wird; ohne neues Auto wird nichts verbraucht.
   Ist das Kontingent aufgebraucht, wird das Auto übersprungen; **Fahrzeuge
   suchen** versucht es später erneut.
@@ -102,9 +102,9 @@ tut dasselbe.)
 
 <a id="quota-with-several-cars"></a>
 
-Die 50 Anfragen pro 24 h gehören dem **Konto**, und die tägliche Aktualisierung
-kostet **3 Anfragen je Fahrzeug** (Telematik-Container, Serviceumfänge,
-Reifendiagnose). Drei Autos in einem Konto sind 9 von 50 pro Tag — reichlich Luft. Zwei getrennte
+Die 50 Anfragen pro Tag gehören dem **Konto**, und die tägliche Aktualisierung
+kostet **2 Anfragen je Fahrzeug** (Telematik-Container und Reifendiagnose).
+Drei Autos in einem Konto sind 6 von 50 pro Tag — reichlich Luft. Zwei getrennte
 Konten haben je 50, weil BMW pro Konto zählt. Siehe
 [API-Kontingent](DE-Feature-API-Quota).
 
@@ -117,13 +117,13 @@ Konten haben je 50, weil BMW pro Konto zählt. Siehe
 | **Die Karte** | Eine Karte je Fahrzeug: `device:` setzen (die Auswahl bietet jedes Auto mit Namen an) oder `vin:`. Ohne Angabe wird das erste gefundene Fahrzeug genommen. |
 | **Dienste** | Das Auto unter **Fahrzeug** wählen (`device_id:`) oder `vin:` angeben; beides bestimmt auch das Konto. Ein Dienst für ein einzelnes Auto lehnt einen Aufruf ohne Auto ab und nennt die Autos; `fetch_telematic_data`, `get_charging_sessions`, `get_trips`, `get_coverage_report` und `import_statistics` lesen ohne Angabe **alle** Autos. Siehe [Dienste](DE-Services-Reference). |
 | **Automatisierungen** | [Geräte-Auslöser](DE-Feature-Automations#geräte-auslöser) gehören zu einem Auto: Auto wählen, und nur seine Ereignisse lösen die Automation aus. Die `bavariandata_*`-Ereignisse enthalten `vin`, `entry_id` und `vehicle` (den Namen des Autos); filtere auf `trigger.event.data.vin`. Der [Blueprint](DE-Feature-Automations) für fertiges Laden hat einen Filter **Cars** und nennt das Auto; die übrigen nehmen die Entitäten eines Autos, also jedem Auto eine eigene Automation geben. |
-| **Die evcc-Brücke** | Topics laufen je FIN (`<prefix>/<vin>/soc`), mehrere Autos teilen sich also kollisionsfrei ein Präfix. Ob ein Auto veröffentlicht wird, stellst du je Auto ein; den evcc-Block je Fahrzeug erzeugt `bavariandata.get_evcc_config` mit dessen `vin`. |
+| **Die MQTT-Brücke** | Topics laufen je FIN (`<prefix>/<vin>/soc`, `<prefix>/<vin>/stream`), mehrere Autos teilen sich also kollisionsfrei ein Präfix. Ob ein Auto für evcc veröffentlicht wird und ob es seinen ganzen Stream teilt, stellst du je Auto ein; den evcc-Block je Fahrzeug erzeugt `bavariandata.get_evcc_config` mit dessen `vin`. |
 | **Wallbox-Zähler & Ladeverluste** | Je Fahrzeug: **Konfigurieren → Ladekosten & Verlauf** fragt zuerst nach dem Fahrzeug. Gib jedem Auto seinen eigenen Zähler, wenn jedes eine eigene Wallbox hat; dann können beide gleichzeitig laden, und jede Schätzung folgt ihrem Zähler. Eine Wallbox für beide Autos ist kein Problem: Ein zweites Auto übernimmt den Zähler des ersten, und der Zähler zählt für das Auto, das gerade zu Hause lädt. Nur solange **beide** zu Hause daran laden (auch Autos eines anderen Kontos), beansprucht ihn keines: Jeder Ladevorgang wird dann mit seinem eigenen batterieseitigen Wert abgerechnet, und keine Schätzung folgt dem Zähler. Der Preis gilt für alle Autos. |
 | **Fahrteinstellungen** | Je Fahrzeug: **Konfigurieren → Fahrten** fragt zuerst nach dem Fahrzeug, und jedes Auto behält seine eigene Arbeitszone, seinen Standard-Typ, seine Toleranz für Zwischenstopps, Fahrterkennung und Routenaufzeichnung. Nur **Adressen auflösen** und die **Fahrt-Diagnoseaufzeichnung** gelten gemeinsam. Siehe [Einstellungen](DE-Settings-Reference#trips). |
 | **Debug-Protokollierung** | Der Log-Level ist ein Schalter für die ganze Integration — er kann nicht je Konto gelten. Die ausführliche Protokollierung bleibt aktiv, solange **irgendein** Eintrag sie anhat, und protokolliert währenddessen die Daten aller Konten. |
 | **Reparaturen & Hinweise** | Abdeckungs-Reparaturen nennen das Fahrzeug; Kontingent- und Stream-Reparaturen nennen das Konto mit seinem Titel, also den Namen seiner Autos (ein umbenannter Eintrag behält deinen Namen). Auch das Diagnose-Gerät jedes Kontos ist nach ihm benannt. |
 
-**Einstellungen je Fahrzeug.** Fahrten, Ladekosten und die evcc-Brücke fragen
+**Einstellungen je Fahrzeug.** Fahrten, Ladekosten und die MQTT-Brücke fragen
 zuerst nach dem Fahrzeug; die nächste Seite beginnt mit den eigenen
 Einstellungen dieses Autos, die gemeinsamen folgen unter **Alle Fahrzeuge**.
 Siehe [Einstellungen](DE-Settings-Reference#trips).

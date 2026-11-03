@@ -24,6 +24,8 @@ auswählen und aus der Liste wählen. Kein YAML, keine Entitätsnamen.
 | **Angesteckt, lädt aber nicht** | ein Kabel steckt, nichts lädt und das Auto unter seinem Ladeziel ist, für die gewählte Zeit | wie lange (Standard 15 Minuten) |
 | **Laden gestartet** | ein Ladevorgang beginnt | — |
 | **Laden abgeschlossen (Ziel erreicht)** | ein Ladevorgang bei oder über dem Ziel endet | — |
+| **Laden pausiert, Kabel steckt noch** | das Laden unter dem Ziel aufhört, mit Kabel, für mehr als 2 Minuten | — |
+| **Laden fortgesetzt** | ein pausierter Ladevorgang innerhalb von 5 Minuten weitergeht (derselbe Ladevorgang) | — |
 | **Laden vor dem Ziel beendet, Kabel steckt noch** | ein Ladevorgang unter dem Ziel endet, während das Kabel noch steckt | — |
 | **Vorklimatisierung gestartet** | das Auto beginnt, sich zu heizen oder zu kühlen | — |
 | **Vorklimatisierung beendet** | das Auto hört auf, sich zu heizen oder zu kühlen | — |
@@ -34,6 +36,15 @@ auswählen und aus der Liste wählen. Kein YAML, keine Entitätsnamen.
 seinem Ladeziel auf, und dort endet der Ladevorgang. Für eine andere Schwelle,
 etwa 70 % an einer Wallbox ohne eigene Grenze, nimm einen numerischen
 Zustands-Auslöser auf der Entität für den Ladezustand.
+
+**Wann ein Ladevorgang als beendet gilt.** Meldet das Auto den Ladevorgang als
+*beendet*, wird er sofort abgeschlossen und seine Ereignisse lösen aus. Hört das
+Laden unter dem Ziel auf, während das Kabel steckt, ist das zuerst eine
+**Pause**: Nach 2 Minuten (ein kürzerer Aussetzer kommt vom Datenstrom, nicht vom
+Auto) löst *Laden pausiert* aus, und geht es innerhalb von 5 Minuten weiter,
+*Laden fortgesetzt*. Die Ladehistorie behält ihn als einen Ladevorgang. Erst nach 5 Minuten Stillstand endet er, als *vor dem Ziel
+beendet*. Ein Halt am Ziel endet nach den 2 Minuten; Abstecken beendet ihn
+sofort.
 
 **Angeboten werden nur die Auslöser, die dein Auto auslösen kann.** Ein Auto,
 das nie einen Verriegelungszustand gesendet hat, bekommt kein *Geparkt und nicht
@@ -138,6 +149,8 @@ ausgelöst, für YAML-Automationen und Node-RED (beobachten kannst du sie unter
 | `bavariandata_charging_stopped` | ein Ladevorgang endet (aus jedem Grund) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `complete` (`true`, wenn er sein Ziel erreicht hat) |
 | `bavariandata_charging_complete` | ein Ladevorgang **bei/über** dem Ziel-Ladezustand endet, auch einer, der während eines Neustarts von Home Assistant fertig wurde | wie `charging_stopped` |
 | `bavariandata_charging_interrupted` | ein Ladevorgang unter dem Ziel endet, während das Kabel noch steckt | wie `charging_stopped`, dazu `reason` |
+| `bavariandata_charging_paused` | das Laden unter dem Ziel aufhört, mit Kabel, für mehr als 2 Minuten | `soc`, `target_soc`, `status` |
+| `bavariandata_charging_resumed` | ein pausierter Ladevorgang weitergeht (derselbe Ladevorgang) | `soc`, `target_soc`, `status` |
 | `bavariandata_zone_arrived` | eine Fahrt in einer Zone endet | wie beim Auslöser *In einer Zone angekommen* |
 | `bavariandata_zone_left` | eine Fahrt die Zone verlässt, in der sie begann | wie beim Auslöser *Eine Zone verlassen* |
 | `bavariandata_trip_ended` | eine Fahrt eingetragen wird, in einer Zone oder nicht | wie beim Auslöser *Fahrt beendet* |
@@ -178,9 +191,24 @@ der Fahrt nichts. Es löst einmal pro neuem Kilometerstand aus, nachdem der Wert
 
 ## Blueprints für den Einstieg
 
-Acht Automationen für den Einstieg liegen der Integration bei. Importiere sie
-über **Einstellungen → Automationen & Szenen → Blueprints → Blueprint
-importieren** mit der Raw-URL von GitHub:
+Neun Automationen für den Einstieg liegen der Integration bei. **Sie sind
+schon installiert**: Du findest sie unter **Einstellungen → Automationen &
+Szenen → Blueprints**, wählst eines aus und füllst das Formular aus. Jedes
+Update der Integration bringt ihre neueste Fassung mit, und Automationen daraus
+übernehmen sie sofort. Ein Blueprint, das du von Hand geändert hast, bleibt ab
+dann so, wie es ist.
+
+Die, die dir eine Nachricht schicken, nehmen deine **Handys** aus einer Liste
+(die Geräte der Home Assistant Companion-App). Ein vorher eingetippter
+Benachrichtigungsdienst bleibt unter **Older setting** stehen und funktioniert
+weiter.
+
+Vor v0.9.25 musste man sie per URL importieren. Home Assistant legt diese
+Kopien in einem eigenen Ordner ab, deshalb steht jede, die du importiert hast,
+**zweimal** in der Liste. Beide werden aktualisiert. Nutzt keine Automation mehr
+die ältere Kopie, kannst du sie löschen; ihr ⋮-Menü in der Liste zeigt, welche
+Automationen sie nutzen. Entfernst du die Integration, bleiben alle Kopien
+liegen, sodass Automationen daraus weiter funktionieren.
 
 - **Laden beim Ziel-% stoppen** —
   [`stop_charge_at_target.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/stop_charge_at_target.yaml).
@@ -192,9 +220,53 @@ importieren** mit der Raw-URL von GitHub:
   [`notify_charging_complete.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/notify_charging_complete.yaml).
   Sendet eine Nachricht, wenn ein Ladevorgang endet: nur wenn das Auto sein Ziel
   erreicht hat, oder bei jedem Ende. Der Titel nennt das Auto, und **Cars**
-  beschränkt sie auf die gewählten Autos (leer: alle). Zum Übernehmen des
-  Autofilters neu importieren. Bis v0.9.20 kamen bei einem Ladevorgang bis zum
+  beschränkt sie auf die gewählten Autos (leer: alle). Bis v0.9.20 kamen bei einem Ladevorgang bis zum
   Ziel zwei Nachrichten, wenn *Only when target reached* aus war.
+- **Laden auf dem Sperrbildschirm** —
+  [`charging_lock_screen.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/charging_lock_screen.yaml).
+  Solange das Auto lädt, zeigt der Sperrbildschirm deines Handys eine Karte:
+  die Batterie als Balken bis zum Ziel, den Ladestand mit dem Ziel, die
+  Ladeleistung und einen Countdown bis zum Ziel, den das Handy selbst
+  herunterzählt.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charging.png?v=2026-11-03" alt="Eine Live-Aktivität auf dem Sperrbildschirm eines iPhones: der Name des Autos, 75 → 80 % · 10.2 kW in der Ecke, ein Countdown von 21:55 bis zum Ziel und der Batteriebalken fast beim Ziel" width="420" />
+
+  Auf einem iPhone mit Dynamic Island läuft der Countdown auch dort; lange
+  gedrückt zeigt sie die ganze Karte.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-island.png?v=2026-11-03" alt="Die Dynamic Island des iPhones beim Laden: links das Symbol des ladenden Autos, rechts ein Countdown von 3:52:43 bis zum Ziel" width="300" />
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-island-expanded.png?v=2026-11-03" alt="Die aufgezogene Dynamic Island: der Name des Autos, darunter → 85 % · +1.8 kWh, ein Countdown von 17:54 und der Batteriebalken fast beim Ziel" width="420" />
+
+  Hört das Auto vor dem Ziel auf zu laden und steckt das Kabel noch, hält der
+  Countdown sofort an und die Karte zeigt ⏸, denn das Auto kann von selbst
+  weiterladen; tut es das, läuft der Countdown wieder. Endet der Ladevorgang,
+  zeigt die Karte ✓ und den erreichten Ladestand (oder,
+  wenn das Ziel nicht erreicht wurde, beides), was geladen wurde, wie lange es
+  gedauert hat (und mit Tarif, was es gekostet hat), und verschwindet nach den
+  eingestellten Minuten. Sie wird alle paar Minuten aktualisiert (*Update
+  every*), und sofort, wenn sich die Ladeleistung um ein Zehntel oder mehr
+  ändert; nach einem Neustart nimmt sie einen noch laufenden Ladevorgang
+  wieder auf. Die Karte nutzt Symbole und Einheiten statt
+  Wörter und liest sich so in jeder Sprache gleich.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-11-04" alt="Dieselbe Karte nach einem Ladevorgang, der vor dem Ziel endete: 82 % / 85 % · +2.7 kWh · 0.66 EUR · 21 min, 82 % in der Ecke, der Balken fast beim Ziel" width="420" />
+
+  Die Dynamic Island zeigt den erreichten Ladestand, bis die Karte verschwindet.
+
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-island-charged.png?v=2026-11-04" alt="Die Dynamic Island nach dem Laden: links eine Batterie mit Haken, rechts 82 %" width="300" />
+
+  - Braucht die Companion-App mit **Live-Aktivitäten** (iPhone: iOS 17.2 und
+    Home Assistant 2026.7 oder neuer) oder **Live-Updates** (Android 16 oder
+    neuer).
+  - Der Countdown ist die eigene **Zeit bis zum Ziel** der Integration, bekannt
+    beim Laden zu Hause. Unterwegs hat die Karte keinen Countdown; auf einem
+    iPhone stehen dann dort das Ziel und die bisher geladene Energie.
+  - BMW schickt die Ladeleistung des Autos oft spät, manchmal eine Stunde lang
+    nicht. Wähle unter *Wallbox power* den Leistungssensor deiner Wallbox: Steht
+    das Auto zu Hause und die Wallbox liefert Strom, zeigt die Karte deren Wert.
+  - Ein iPhone beendet eine Live-Aktivität nach 8 Stunden; bei längerem Laden
+    startet die nächste Aktualisierung eine neue.
 - **Ladekabel in einen Schalter spiegeln** —
   [`plug_to_switch.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/plug_to_switch.yaml).
   Schaltet einen Schalter ein, wenn zu Hause das Kabel eingesteckt wird, und

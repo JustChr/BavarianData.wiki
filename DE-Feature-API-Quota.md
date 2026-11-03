@@ -2,14 +2,16 @@
 
 > 🇬🇧 [English version](Feature-API-Quota)
 
-BMW begrenzt die CarData-REST-API auf **50 Anfragen pro 24 Stunden je Konto**.
-Die Integration zählt und erzwingt das selbst.
+BMW begrenzt die CarData-REST-API auf **50 Anfragen pro Tag je Konto**. BMWs Tag
+läuft von Mitternacht bis Mitternacht UTC: Der Zähler wird um **00:00 UTC**
+zurückgesetzt, nicht 24 Stunden nach jeder Anfrage. Die Integration zählt und
+erzwingt das selbst.
 
 ## Was Kontingent verbraucht
 
 - Jeder manuelle Aufruf eines **`fetch_*`**-Dienstes
   ([Dienste](DE-Services-Reference)).
-- Die **tägliche Aktualisierung**: **3 Anfragen alle 24 h je Fahrzeug** für
+- Die **tägliche Aktualisierung**: **2 Anfragen alle 24 h je Fahrzeug** für
   alles, was BMW nicht streamen kann (siehe unten).
 - Einmalige Abrufe bei der Einrichtung (Fahrzeug-Basisdaten, das Fahrzeugbild),
   die nicht wiederholt werden, weil sich diese Daten nicht ändern.
@@ -30,12 +32,11 @@ einmal am Tag:
 
 | Anfrage | Umfasst |
 | --- | --- |
-| Der Telematik-**Container** | 40 der 41 nicht streambaren Felder, die der Container-Endpunkt liefern kann — **eine Anfrage für alles** |
-| Der Container für die **Serviceumfänge** | Nur Condition Based Service. Ab dem 16. Okt. 2026 lehnte BMW etwa eine Woche lang jeden Container ab, der es enthielt, und damit den ganzen Abruf, daher hat es einen eigenen Container — eine Anfrage |
+| Der Telematik-**Container** | Alle 41 nicht streambaren Felder, die der Container-Endpunkt liefern kann — **eine Anfrage für alles** |
 | **Reifendiagnose** | Profiltiefe und Restlaufleistung pro Rad — ein eigener Endpunkt, also eine eigene Anfrage |
 
-Alle drei gelten je Fahrzeug, die Aktualisierung kostet also **3 Anfragen
-pro Auto**: 3 pro Tag bei einem Auto, 6 bei zweien, 9 bei dreien — von 50.
+Beide Endpunkte gelten je Fahrzeug, die Aktualisierung kostet also **2 Anfragen
+pro Auto**: 2 pro Tag bei einem Auto, 4 bei zweien, 6 bei dreien — von 50.
 Täglich ist Absicht:
 Diese Werte ändern sich über Tage, nicht über Minuten.
 
@@ -60,5 +61,5 @@ Anfragen noch übrig sind, mit den Attributen `used`, `limit` und `next_reset`.
 
 Ist das Kontingent einmal aufgebraucht, erscheint unter **Einstellungen →
 Reparaturen** ein Hinweis, wann es zurückgesetzt wird. **Die gestreamten Daten
-fließen die ganze Zeit weiter** — nur REST-Abrufe pausieren, bis das Zeitfenster
-weiterrückt.
+fließen die ganze Zeit weiter** — nur REST-Abrufe pausieren, bis der Zähler um
+00:00 UTC zurückgesetzt wird.
