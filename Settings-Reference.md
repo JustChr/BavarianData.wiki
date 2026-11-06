@@ -70,7 +70,11 @@ refused and nothing changes.
 
 ## Vehicle image
 
-Screen: **Configure → Vehicle image**.
+Screen: **Configure → Vehicle image**. With the configurator as the picture source, it opens a menu first:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png" alt="Vehicle image menu: Picture source and Upholstery" width="460" />
+</p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image.png" alt="Vehicle image settings: one dropdown, Picture source, set to BMW configurator (360°, unofficial)" width="460" />
@@ -79,6 +83,11 @@ Screen: **Configure → Vehicle image**.
 | Option | Values | Meaning |
 | --- | --- | --- |
 | **Picture source** | BMW CarData (official) · BMW configurator (360°, unofficial) | Default **BMW CarData**: BMW's one side view of the car, one of your [50 requests a day](Feature-API-Quota) per car. **BMW configurator** draws your exact car the way BMW's online configurator does, from the model, paint and factory options in its basic vehicle info: a 360° turntable in the [card](The-Dashboard-Card#overview) you can drag to turn, and the real paint on the card's [top-down car](The-Dashboard-Card#the-cars-shape). It spends no requests, but it is not part of CarData: it is the service behind BMW's configurator web page, which BMW can change or block at any time. |
+| **Upholstery** | BMW's default · your model's upholstery, under BMW's names | With the configurator as the picture source, **Vehicle image** opens a menu: **Picture source** (the setting above) and **Upholstery**, because BMW's vehicle data doesn't say what the seats are covered in. With several cars, pick the car first; **Submit** redraws that car only. The list is your model's own, as BMW's configurator offers it, named in the language of the market that sold the car (German for a car sold in Germany or Austria). Left at **BMW's default**, the [interior panorama](The-Dashboard-Card#overview) shows BMW's standard upholstery. Each car keeps its own choice, even on an account with one car, so a car added later starts from BMW's default. If BMW's configurator lists no upholstery for a car's model, or doesn't answer, the screen says so. |
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-upholstery.png" alt="Upholstery screen for the i5 eDrive40: one dropdown, Upholstery, set to BMW's default, and a Submit button" width="460" />
+</p>
 
 **Submit** fetches the picture straight away and keeps it across restarts. With
 the configurator it waits only for the 360° view (a few seconds per car); the
@@ -101,8 +110,8 @@ restart or update, so press **Submit** again to fetch them anew (for example aft
 updating BavarianData, to get pictures a newer version adds).
 
 The configurator draws BMW and MINI cars, including models no longer sold. It
-has no overhead view of BMW models, and its interior shows BMW's default trim,
-because BMW's vehicle data doesn't say which upholstery a car has. Whenever there is
+has no overhead view of BMW models, and its interior shows the upholstery you
+picked, or BMW's default: BMW's vehicle data doesn't say which one a car has. Whenever there is
 no configurator picture for a car, the card falls back to the official one.
 
 ## Automatic data refresh
@@ -272,14 +281,14 @@ has its own switch and token.
 Screen: **Configure → Trips**. See [Trips](Feature-Trips) for the concepts.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-10-11b" alt="Configure, Trips with one car: work zone, default type, commute stop tolerance, trip detection, record route, resolve addresses and trip-capture diagnostics" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-05" alt="Configure, Trips with one car: work zone, default type, commute stop tolerance, trip detection, record route, resolve addresses, weather along the route and trip-capture diagnostics" width="460" />
 </p>
 
 **Several cars on the account?** Trips first asks which vehicle, and each car
 keeps its own **Work zone**, **Default type**, **Commute stop tolerance**,
 **Trip detection** and **Record route**: a company car and a private one, or an
-older car next to one that streams while driving. **Resolve addresses** and
-**Trip-capture diagnostics** apply to every car; they sit in the collapsed
+older car next to one that streams while driving. **Resolve addresses**,
+**Weather along the route** and **Trip-capture diagnostics** apply to every car; they sit in the collapsed
 **All vehicles** section at the bottom of each car's form. A car added later
 starts with the settings that were in use before it arrived. With one car
 there is no vehicle question.
@@ -298,6 +307,7 @@ there is no vehicle question.
 | **Default type** | Private / Business / Leave unclassified | Default **Private**. What every trip that isn't a recognized home↔work commute is filed as. Always just a starting point: a correction on the card is never overwritten. Pick **Leave unclassified** to triage each trip by hand. |
 | **Commute stop tolerance** | 0–180 min | Default **30**. How long the car may stand between two drives for both to still count as one commute — the supermarket on the way to work. **0** switches chaining off. Stops under ~5 min never split a drive at all. |
 | **Resolve addresses** | on/off | Off by default. When on, trip endpoints **outside** any zone are reverse-geocoded via OpenStreetMap; the address string is stored, never the coordinates. |
+| **Weather along the route** | on/off | Off by default. When on, after each trip its route (to about 1 km) goes to Open-Meteo once, and the trip stores the temperature, rain and wind along it, never the coordinates. Stored trips are filled in too. See [Trips](Feature-Trips#weather-along-the-route-opt-in). |
 | **Trip detection** | Live / End-of-trip reports | Default **Live**: trips follow the car's position while it drives. **End-of-trip reports** is for cars that send nothing while driving (iDrive 6 and older): one trip per vehicle report, from where the car stood at the previous one, with the live detection off. Start times come from `bavariandata.mark_trip_start`. See [Trips](Feature-Trips#older-cars-that-report-only-at-the-end-of-a-trip). |
 | **Record route** | on/off | Off by default. When on, each new trip stores its GPS track — coordinates along the drive, each stamped with its time (`[lat, lon, t]`, `t` = seconds since start) — so a map can draw and replay the route. It persists raw coordinates, your exact start/end included, as does *Remember charging locations* for charges. Served via `get_trips`; never in the export. |
 | **Phone** / **Phone is in the car** | `device_tracker` / binary sensor | Only on the follow-up screen **Route from a phone**, shown for a car on **End-of-trip reports** with **Record route** on. The phone's positions draw the trip's route; distance and times stay the car's. The in-car sensor turning on marks the trip's start. See [Trips](Feature-Trips#the-route-from-a-phone). |

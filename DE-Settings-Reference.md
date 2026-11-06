@@ -72,7 +72,11 @@ abgelehnt, und nichts ändert sich.
 
 ## Fahrzeugbild
 
-Bildschirm: **Konfigurieren → Fahrzeugbild**.
+Bildschirm: **Konfigurieren → Fahrzeugbild**. Mit dem Konfigurator als Bildquelle öffnet sich zuerst ein Menü:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image-menu.png" alt="Menü Fahrzeugbild: Picture source und Upholstery (Screenshot englisch)" width="460" />
+</p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-vehicle-image.png" alt="Einstellungen zum Fahrzeugbild: ein Auswahlfeld, Picture source, auf BMW configurator (360°, unofficial) gestellt (Screenshot englisch)" width="460" />
@@ -81,6 +85,11 @@ Bildschirm: **Konfigurieren → Fahrzeugbild**.
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
 | **Bildquelle** | BMW CarData (offiziell) · BMW-Konfigurator (360°, inoffiziell) | Standard **BMW CarData**: BMWs eine Seitenansicht des Autos, eine deiner [50 Anfragen am Tag](DE-Feature-API-Quota) pro Auto. **BMW-Konfigurator** zeichnet genau dein Auto so, wie es BMWs Online-Konfigurator tut, aus Modell, Lack und Werksausstattung in den Fahrzeug-Basisdaten: eine 360°-Drehansicht in der [Karte](DE-The-Dashboard-Card#übersicht), die du mit der Maus oder dem Finger drehst, und die echte Lackfarbe am [Auto von oben](DE-The-Dashboard-Card#die-form-des-autos). Das kostet keine Anfragen, gehört aber nicht zu CarData: Es ist der Dienst hinter BMWs Konfigurator-Webseite, den BMW jederzeit ändern oder sperren kann. |
+| **Polsterung** | BMW-Standard · die Polsterungen deines Modells, unter BMWs Namen | Mit dem Konfigurator als Bildquelle öffnet **Fahrzeugbild** ein Menü: **Bildquelle** (die Einstellung oben) und **Polsterung**, weil BMWs Fahrzeugdaten nicht nennen, womit die Sitze bezogen sind. Mit mehreren Autos wählst du zuerst das Auto; **OK** zeichnet nur dieses Auto neu. Die Liste ist die deines Modells, wie BMWs Konfigurator sie anbietet, benannt in der Sprache des Markts, in dem das Auto verkauft wurde (Deutsch für ein in Deutschland oder Österreich verkauftes Auto). Bleibt es bei **BMW-Standard**, zeigt das [Innenraum-Panorama](DE-The-Dashboard-Card#übersicht) BMWs Standard-Polsterung. Jedes Auto behält seine eigene Wahl, auch bei einem Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also bei BMW-Standard. Nennt BMWs Konfigurator für das Modell keine Polsterung oder antwortet nicht, sagt der Bildschirm das. |
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-upholstery.png" alt="Bildschirm Polsterung für den i5 eDrive40: ein Auswahlfeld, Upholstery, auf BMW's default gestellt, und ein Submit-Knopf (Screenshot englisch)" width="460" />
+</p>
 
 **OK** lädt das Bild sofort und behält es über Neustarts hinweg. Mit dem
 Konfigurator wartet es nur auf die 360°-Ansicht (einige Sekunden pro Auto); der
@@ -107,8 +116,8 @@ neuere Version hinzufügt).
 
 Der Konfigurator zeichnet BMW- und MINI-Autos, auch Modelle, die nicht mehr
 verkauft werden. Von BMW-Modellen hat er keine Ansicht von oben, und sein
-Innenraum zeigt BMWs Standard-Ausstattung, weil BMWs Fahrzeugdaten die Polsterung
-eines Autos nicht nennen.
+Innenraum zeigt die gewählte Polsterung oder BMWs Standard: BMWs Fahrzeugdaten
+nennen die Polsterung eines Autos nicht.
 Gibt es für ein Auto kein Konfigurator-Bild, zeigt die Karte das offizielle.
 
 ## Automatische Aktualisierung
@@ -291,7 +300,7 @@ Bildschirm: **Konfigurieren → Fahrten**. Die Konzepte stehen unter
 [Fahrten](DE-Feature-Trips).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-10-11b" alt="Konfigurieren, Fahrten mit einem Auto: Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Fahrterkennung, Route aufzeichnen, Adressen auflösen und Fahrt-Diagnoseaufzeichnung" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-configure-trips.png?v=2026-11-05" alt="Konfigurieren, Fahrten mit einem Auto: Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Fahrterkennung, Route aufzeichnen, Adressen auflösen, Wetter entlang der Strecke und Fahrt-Diagnoseaufzeichnung" width="460" />
 </p>
 
 **Mehrere Fahrzeuge im Konto?** Fahrten fragt zuerst nach dem Fahrzeug, und jedes
@@ -318,6 +327,7 @@ Mit nur einem Auto gibt es keine Fahrzeugabfrage.
 | **Standard-Typ** | Privat / Geschäftlich / nicht zuordnen | Standard **Privat**. Womit jede Fahrt eingeordnet wird, die keine erkannte Pendelfahrt Zuhause↔Arbeit ist. Immer nur ein Ausgangspunkt: Eine Korrektur auf der Karte wird nie überschrieben. Wähle **nicht zuordnen**, um jede Fahrt von Hand einzuordnen. |
 | **Toleranz für Zwischenstopps** | 0–180 min | Standard **30**. Wie lange das Auto zwischen zwei Fahrten stehen darf, damit beide noch als eine Pendelfahrt zählen — der Supermarkt auf dem Weg zur Arbeit. **0** schaltet die Verkettung ab. Stopps unter ~5 min teilen eine Fahrt ohnehin nie. |
 | **Adressen auflösen** | an/aus | Standardmäßig aus. Wenn an, werden Endpunkte **außerhalb** jeder Zone über OpenStreetMap in eine Adresse umgewandelt; gespeichert wird die Adresse, nie die Koordinaten. |
+| **Wetter entlang der Strecke** | an/aus | Standardmäßig aus. Wenn an, geht nach jeder Fahrt ihre Strecke (auf etwa 1 km genau) einmal an Open-Meteo, und die Fahrt speichert Temperatur, Regen und Wind unterwegs, nie die Koordinaten. Gespeicherte Fahrten werden nachgetragen. Siehe [Fahrten](DE-Feature-Trips#weather-along-the-route-opt-in). |
 | **Fahrterkennung** | Live / Berichte am Fahrtende | Standard **Live**: Fahrten folgen der Position des Autos während der Fahrt. **Berichte am Fahrtende** ist für Autos, die während der Fahrt nichts senden (iDrive 6 und älter): eine Fahrt pro Fahrzeugbericht, ab dem Ort des vorigen Berichts, mit ausgeschalteter Live-Erkennung. Startzeiten kommen von `bavariandata.mark_trip_start`. Siehe [Fahrten](DE-Feature-Trips#older-cars-that-report-only-at-the-end-of-a-trip). |
 | **Route aufzeichnen** | an/aus | Standardmäßig aus. Wenn an, speichert jede neue Fahrt ihre GPS-Spur — Koordinaten entlang der Fahrt, jeweils mit Zeitpunkt (`[lat, lon, t]`, `t` = Sekunden seit Start) —, damit eine Karte die Route zeichnen und abspielen kann. Sie speichert rohe Koordinaten dauerhaft, deine genauen Start- und Zielpunkte eingeschlossen, wie *Ladeorte merken* für Ladungen. Über `get_trips` abrufbar; nie im Export. |
 | **Handy** / **Handy ist im Auto** | `device_tracker` / Binärsensor | Nur auf dem Folgebildschirm **Route vom Handy**, der für ein Auto mit **Berichte am Fahrtende** und eingeschalteter **Route aufzeichnen** erscheint. Die Positionen des Handys zeichnen die Route der Fahrt; Strecke und Zeiten bleiben die des Autos. Schaltet der Sensor ein, markiert das den Start der Fahrt. Siehe [Fahrten](DE-Feature-Trips#die-route-vom-handy). |
