@@ -66,6 +66,7 @@ passend).
 | **Reale Reichweite** | Wie weit das Auto mit der aktuellen Ladung wirklich kommt (km), aus gemessenem Verbrauch und nutzbarer Kapazität — mit der Prognose des Autos und der Abweichung als Attribute. Zeigt `unknown`, bis dein Ladeverlauf einen Wert trägt; das Attribut `status` sagt, warum ([Details](DE-Feature-Efficiency-and-Range#the-real-range-sensor)). Nicht bei einem [Plug-in-Hybrid](DE-Feature-Efficiency-and-Range#plug-in-hybride). |
 | **Fahrstrecke (dieser Monat)** | Strecke im Monat plus Aufteilung geschäftlich/privat/Pendeln. |
 | **Fahrt aktiv** | Binärsensor: `an`, solange eine Fahrt läuft, mit der bisherigen Fahrt als Attributen. Bewusst *kein* „bewegt sich“-Sensor — er bleibt nach der Ankunft noch eine Weile an; siehe [Fahrten](DE-Feature-Trips#seeing-the-drive-thats-happening-now). |
+| **Ladekabel** | Binärsensor mit der `plug`-Klasse von Home Assistant: *Eingesteckt*, solange ein Kabel im Auto steckt, *Ausgesteckt*, wenn nicht, in jeder Sprache gleich. Gelesen aus dem Status der Ladebuchse (oder BMWs Stecker-Boolean, falls dein Auto einen sendet), nach derselben Regel wie die [evcc-Brücke](DE-Feature-evcc-and-Wallbox-Bridge). Zeigt `unbekannt`, solange die Buchse `invalid` meldet. Nur für Autos mit Ladebuchse. Andere Integrationen und Automationen, die einen Stecker-Sensor suchen, finden diesen. |
 | **Reifenzustand** | BMWs Gesamturteil zum montierten Satz, plus etwaige Fehler der Gegenseite. |
 | **Reifen vorne links / vorne rechts / hinten links / hinten rechts** | Verschleiß-Ampel pro Rad (`green`/`yellow`/`red`/`grey`), mit Restlaufleistung bis zum Wechsel, Defektstatus, Saison, Dimension, Profil und Montagedatum als Attributen. |
 | **Verbleibendes API-Kontingent** | Diagnose: heute noch übrige Anfragen von 50; BMW setzt den Zähler um 00:00 UTC zurück. |
@@ -324,7 +325,7 @@ Daten:
 | Ein BMW-Feld | Die nächste Meldung des Autos. Gestreamte Felder füllen sich von selbst; ein Ver- oder Entriegeln in der MyBMW App stößt meist eine an. **Nur-REST**-Felder ([welche](DE-Getting-Started-4-Choose-Data#some-fields-never-arrive-on-the-stream)) brauchen die tägliche Aktualisierung oder einen `fetch_*`-Dienst. Ein Feld, das dein Auto nicht hat, bleibt dauerhaft `unbekannt`. |
 | **Reale Reichweite** | Mindestens ~50 km zwischen zwei aufgezeichneten Ladungen und eine Akkukapazität vom Auto. Das Attribut `status` nennt, was fehlt: `not_enough_history` oder `no_capacity`. |
 | **Ladekosten pro 100 km** | Eine [Preisquelle](DE-Feature-Charging-History-and-Cost#setting-up-cost) und zwei Ladungen mit einer Fahrt dazwischen. |
-| **Batteriezustand** | Nicht `unbekannt`: Er zeigt `Learning (n/10)`, bis er zehn gute Ladungen hat ([warum](DE-Feature-Battery-Health)). |
+| **Batteriezustand** | Nicht `unbekannt`: Er zeigt `Lernt (n/10)`, bis er zehn gute Ladungen hat ([warum](DE-Feature-Battery-Health)). |
 | **Vorhergesagte Zeit bis zum Ladeziel** | Eine Ladung zu Hause mit verknüpftem Wallbox-Zähler ([Details](DE-Feature-evcc-and-Wallbox-Bridge#time-to-the-charge-target)). |
 
 **`nicht verfügbar`: Diese Entität kann keine Daten bekommen.** Die Entitäten

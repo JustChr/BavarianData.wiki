@@ -203,6 +203,13 @@ Endpoints are stored as **place names, never coordinates**:
   reverse geocoding under **Configure → Trips** (`trip_geocode`). That sends the
   endpoint coordinates to OpenStreetMap's Nominatim; the resulting address
   string is stored, and the coordinates themselves are never persisted.
+- Otherwise the endpoint reads **Unknown**, and the trip carries
+  `location_assumed: true`. That happens when there was no position at all, or
+  when the position lay outside every zone and has no address: either
+  **Resolve addresses** is off, or OpenStreetMap gave no answer. A lookup that
+  fails (a timeout or a busy server) is tried once more a few seconds later.
+  Because coordinates are never stored, an Unknown endpoint can't be resolved
+  afterwards.
 
 ## Recording the route (opt-in)
 
@@ -258,9 +265,15 @@ trip gets the weather the car actually drove through, from
   are zones, else at your home location. Each record says which (`source`:
   `route`, `track`, `ends` or `home`).
 - A failed lookup is tried once more 15 minutes later.
+- **Once a day**, it also asks for the day's lowest and highest temperature where
+  each car is parked (at home, for a car that never sent a position), so the
+  efficiency card can mark today's band on its chart by temperature. Only the date
+  and the temperatures are kept, in memory, as the *Real Range* sensor's
+  `outside_temp_c` and `outside_temp_date`.
 
-What leaves your house is each trip's route at about 1 km precision, once, to
-Open-Meteo. That is why it is off by default.
+What leaves your house is each trip's route at about 1 km precision, once, and
+where each car is parked, at the same precision, once a day, to Open-Meteo. That
+is why it is off by default.
 
 The trip's detail on the card shows the temperature (with its range when it
 varied on the way), `get_trips` returns the whole record as `weather`, and the

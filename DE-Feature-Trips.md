@@ -223,6 +223,13 @@ Endpunkte werden als **Ortsnamen gespeichert, nie als Koordinaten**:
   unter **Konfigurieren → Fahrten** **Adressen auflösen** einschaltest. Dabei werden
   die Koordinaten des Endpunkts an Nominatim von OpenStreetMap gesendet; gespeichert
   wird die Adresse, die Koordinaten selbst nie.
+- Sonst zeigt der Endpunkt **Unbekannt**, und die Fahrt trägt
+  `location_assumed: true`. Das passiert, wenn es gar keine Position gab, oder
+  wenn die Position außerhalb jeder Zone lag und keine Adresse hat: Entweder ist
+  **Adressen auflösen** aus, oder OpenStreetMap hat nicht geantwortet. Eine
+  Abfrage, die scheitert (Zeitüberschreitung oder überlasteter Server), wird
+  wenige Sekunden später noch einmal versucht. Weil Koordinaten nie gespeichert
+  werden, lässt sich ein unbekannter Endpunkt nachträglich nicht auflösen.
 
 ## Die Route aufzeichnen (optional)
 
@@ -281,9 +288,15 @@ und jede Fahrt bekommt das Wetter, durch das das Auto tatsächlich gefahren ist,
   Zonen sind, sonst an deinem Zuhause. Jeder Datensatz sagt, woher (`source`: `route`,
   `track`, `ends` oder `home`).
 - Eine fehlgeschlagene Abfrage wird 15 Minuten später noch einmal versucht.
+- **Einmal am Tag** fragt es außerdem die tiefste und höchste Temperatur des Tages
+  dort ab, wo jedes Auto steht (zu Hause, bei einem Auto, das nie eine Position
+  gesendet hat), damit die Effizienz-Karte das heutige Band in ihrem Diagramm nach
+  Temperatur markieren kann. Behalten werden nur Datum und Temperaturen, im
+  Speicher, als `outside_temp_c` und `outside_temp_date` des Sensors *Echte Reichweite*.
 
 Was dein Zuhause verlässt, ist die Strecke jeder Fahrt auf etwa 1 km genau, einmal,
-an Open-Meteo. Deshalb ist der Schalter standardmäßig aus.
+und einmal am Tag, ebenso genau, wo jedes Auto steht, an Open-Meteo. Deshalb ist
+der Schalter standardmäßig aus.
 
 Die Details einer Fahrt auf der Karte zeigen die Temperatur (mit Spanne, wenn sie
 unterwegs schwankte), `get_trips` liefert den ganzen Datensatz als `weather`, und der

@@ -335,6 +335,7 @@ What's left is exactly what distinguishes the common failures from each other:
 | Per-descriptor arrival counts and last-seen times | Whether the stream is delivering, and what. |
 | Connection history with MQTT `rc` codes | Authorization failures, and another client stealing the single stream. |
 | Bootstrap state and your options | Setup that never finished; a setting that isn't what you thought. |
+| The permissions BMW granted (their names only, never a token) | Whether your client may use BMW's REST API at all. Without **CarData API**, the stream still works but every fetch is refused with HTTP 403. |
 | The car's model and drivetrain | Which overview the card should draw, and which electric-only entities should exist. |
 | How the car reports, since the last restart (counts only, no values) | Whether the charge level streams or only comes with a fetch, whether the car reports while driving or once after parking, and which fields repeat unchanged. |
 
@@ -523,15 +524,17 @@ any dashboard renders.
 Symptom: the card draws, but every label is a technical name with underscores
 (`no_vehicle_title`, `tires` …) instead of words.
 
-The card keeps its texts in a second file, `bavariandata-card-translations.js`,
-which it loads from beside itself. Here that second file didn't arrive. The
-browser console says so with the line *BavarianData card: could not load its
-translations*.
+The card keeps its texts in files of their own, one per language
+(`bavariandata-card-strings-en.js`, `bavariandata-card-strings-de.js` …), which
+it loads from beside itself. Here the English one didn't arrive. The browser
+console says so with the line *BavarianData card: could not load its en
+strings*. If only your own language's file is missing, the card shows English
+instead of names.
 
 1. **Hard-refresh the browser**, or reset the app's frontend cache (see
    [the mobile-app section](#custom-element-doesnt-exist-app)).
 2. Open your Home Assistant address with
-   `/bavariandata/bavariandata-card-translations.js` appended. A 404 there is
+   `/bavariandata/bavariandata-card-strings-en.js` appended. A 404 there is
    the same **reverse proxy** problem as in test 2 above: it has to forward
    everything under `/bavariandata/`.
 

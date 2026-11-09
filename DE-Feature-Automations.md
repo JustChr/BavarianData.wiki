@@ -220,7 +220,10 @@ liegen, sodass Automationen daraus weiter funktionieren.
   [`notify_charging_complete.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/notify_charging_complete.yaml).
   Sendet eine Nachricht, wenn ein Ladevorgang endet: nur wenn das Auto sein Ziel
   erreicht hat, oder bei jedem Ende. Der Titel nennt das Auto, und **Cars**
-  beschränkt sie auf die gewählten Autos (leer: alle). Bis v0.9.20 kamen bei einem Ladevorgang bis zum
+  beschränkt sie auf die gewählten Autos (leer: alle). Mit **Car picture** an
+  trägt die Nachricht das Bild des Autos: klein neben dem Text, ganz, wenn du
+  die Nachricht gedrückt hältst. Ein Auto ohne Bild bekommt die Nachricht ohne.
+  Bis v0.9.20 kamen bei einem Ladevorgang bis zum
   Ziel zwei Nachrichten, wenn *Only when target reached* aus war.
 - **Laden auf dem Sperrbildschirm** —
   [`charging_lock_screen.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/charging_lock_screen.yaml).
@@ -244,9 +247,12 @@ liegen, sodass Automationen daraus weiter funktionieren.
   zeigt die Karte ✓ und den erreichten Ladestand (oder,
   wenn das Ziel nicht erreicht wurde, beides), was geladen wurde, wie lange es
   gedauert hat (und mit Tarif, was es gekostet hat), und verschwindet nach den
-  eingestellten Minuten. Sie wird alle paar Minuten aktualisiert (*Update
-  every*), und sofort, wenn sich die Ladeleistung um ein Zehntel oder mehr
-  ändert; nach einem Neustart nimmt sie einen noch laufenden Ladevorgang
+  eingestellten Minuten. Sie wird alle 5 Minuten aktualisiert (*Update
+  every*), und früher, wenn sich die Ladeleistung um ein Zehntel oder mehr
+  ändert, aber nie innerhalb von 3 Minuten nach der letzten Aktualisierung:
+  Ein Handy bekommt von Home Assistant höchstens 500 Benachrichtigungen am
+  Tag, und jede Aktualisierung zählt mit. Ein Stopp oder eine Pause erscheint
+  sofort. Nach einem Neustart nimmt sie einen noch laufenden Ladevorgang
   wieder auf. Die Karte nutzt Symbole und Einheiten statt
   Wörter und liest sich so in jeder Sprache gleich.
 
@@ -265,6 +271,11 @@ liegen, sodass Automationen daraus weiter funktionieren.
   - BMW schickt die Ladeleistung des Autos oft spät, manchmal eine Stunde lang
     nicht. Wähle unter *Wallbox power* den Leistungssensor deiner Wallbox: Steht
     das Auto zu Hause und die Wallbox liefert Strom, zeigt die Karte deren Wert.
+  - Ein Tippen auf die Karte öffnet die Startseite von Home Assistant. Soll
+    stattdessen das Dashboard deines Autos aufgehen, trag seinen Pfad unter
+    *Open on tap* ein, etwa `/dashboard-car`: kopier ihn aus der Adresszeile
+    des Browsers, während das Dashboard offen ist (die ganze Adresse geht
+    auch).
   - Ein iPhone beendet eine Live-Aktivität nach 8 Stunden; bei längerem Laden
     startet die nächste Aktualisierung eine neue.
 - **Ladekabel in einen Schalter spiegeln** —

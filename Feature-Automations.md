@@ -209,7 +209,9 @@ integration leaves every copy, so an automation made from one keeps working.
   [`notify_charging_complete.yaml`](https://github.com/JustChr/BavarianData/blob/main/blueprints/automation/bavariandata/notify_charging_complete.yaml).
   Sends one message when a session ends, either only when the car reached its
   target or on any end. The title names the car, and **Cars** limits it to the
-  ones you pick (empty: every car). Until
+  ones you pick (empty: every car). With **Car picture** on, the message
+  carries the car's picture: small beside the text, whole when you press and
+  hold the message. A car without a picture gets the message without one. Until
   v0.9.20 a charge that reached its target sent two messages when *Only when
   target reached* was off.
 - **Charging on the lock screen** —
@@ -232,9 +234,11 @@ integration leaves every copy, so an automation made from one keeps working.
   when it does, the countdown comes back. When the charge ends, the card shows ✓ and the level reached (or, short of
   the target, both), what went in, how long it took (and the cost, with a
   tariff set), then clears itself after the minutes you set. It refreshes
-  every few minutes (*Update every*), and at once when the charging power
-  changes by a tenth or more; after a restart it picks up a charge that is
-  still running. The card uses symbols and units
+  every 5 minutes (*Update every*), and sooner when the charging power
+  changes by a tenth or more, but never within 3 minutes of the last
+  refresh: a phone gets at most 500 notifications a day from Home Assistant,
+  and every refresh counts. A stop or a pause shows at once. After a restart
+  it picks up a charge that is still running. The card uses symbols and units
   rather than words, so it reads the same in every language.
 
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/automation-lock-screen-charged.png?v=2026-11-04" alt="The same card once a charge stopped short of its target: 82 % / 85 % · +2.7 kWh · 0.66 EUR · 21 min, 82 % in the corner, the bar nearly at the target" width="420" />
@@ -251,6 +255,10 @@ integration leaves every copy, so an automation made from one keeps working.
   - BMW often sends the car's charging power late, sometimes not for an hour.
     Pick your wallbox's power sensor in *Wallbox power*, and while the car is at
     home and the wallbox draws power, the card shows the wallbox's figure.
+  - A tap on the card opens Home Assistant's start page. To open your car's
+    dashboard instead, put its path in *Open on tap*, such as
+    `/dashboard-car`: copy it from the browser's address bar while the
+    dashboard is open (the whole address works too).
   - An iPhone ends a Live Activity after 8 hours; on a longer charge the next
     refresh starts a new one.
 - **Mirror the charging cable into a switch** —
