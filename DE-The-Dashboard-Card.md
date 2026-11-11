@@ -277,7 +277,10 @@ die Ladevorgänge des Monats, neueste zuerst: Datum, der Ladestand von → bis a
 kleiner Balken, ein Abzeichen Zuhause/Unterwegs, die Energie und darunter die
 Kosten. Tippe einen Ladevorgang an für seine **Ladekurve** (mit dem Durchschnitt
 als gestrichelter Linie), Spitzen- und Durchschnittsleistung, Dauer und
-Netzenergie. Die Schaltflächen **CSV** und **Bericht** exportieren den
+Netzenergie. Darunter nimmt **Bezahlt** an, was die Ladung laut Beleg gekostet
+hat; das ersetzt den Betrag von BMW oder aus dem Tarif, bis du ihn **entfernst**
+([siehe Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat)).
+Die Schaltflächen **CSV** und **Bericht** exportieren den
 angezeigten Monat ([siehe Export](DE-Feature-Export)).
 
 Eine laufende Ladung steht oben, solange sie läuft, mit dem, was sie bisher
@@ -302,7 +305,9 @@ verbraucht daher **kein API-Kontingent**. Kosten erscheinen erst, wenn unter
 ([siehe Ladeverlauf & Kosten](DE-Feature-Charging-History-and-Cost)); bis dahin
 stehen die Ladevorgänge mit ihrer Energie da. Ein ohne GPS geladener Ladevorgang
 trägt *Zuhause · angenommen*, einer, der bepreist wurde, während der Tarif kurz
-unbekannt war, *Teilpreis*.
+unbekannt war, *Teilpreis*. Energie, die kein Sensor zuordnen konnte, auch die,
+die eine Ladung während eines Neustarts von Home Assistant aufgenommen hat, steht
+als *nicht zuordenbar* da, sodass *Woher es kam* die Ladungen des Monats ergibt.
 
 **Orte.** Ein Schalter **Ladevorgänge | Orte** oben zeigt statt der Ladevorgänge
 des Monats jeden Ort, an dem das Auto geladen hat: Besuche, AC oder DC, die

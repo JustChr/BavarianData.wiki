@@ -261,7 +261,10 @@ house battery, grid, away) and the kWh of each day. Then the month's sessions,
 newest first: the date, the charge from → to as a small bar, a Home/Away badge,
 the energy and, under it, the cost. Tap a session to expand its **power curve**
 (with its average as a dashed line), peak and average power, duration, and grid
-energy. **CSV** and **Report** buttons export the month you are viewing
+energy. Below them, **Paid** takes what the charge cost from a receipt, which
+replaces BMW's or the tariff's figure until you **Remove** it
+([see Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost)).
+**CSV** and **Report** buttons export the month you are viewing
 ([see Export](Feature-Export)).
 
 A charge in progress sits on top while it runs, with what it has added and cost
@@ -286,7 +289,9 @@ set under **Configure → Charging costs & history**
 ([see Charging history & cost](Feature-Charging-History-and-Cost)); until then
 sessions still list with their energy. A session charged without GPS is badged
 *Home · assumed*, and one priced while the tariff was briefly unknown is tagged
-*partial price*.
+*partial price*. Energy no sensor could place, including what a charge took
+while Home Assistant restarted, shows as *unattributed*, so *Where it came from*
+adds up to the month's charging.
 
 **Places.** A **Sessions | Places** switch at the top shows, instead of the
 month's sessions, every place the car has charged at: visits, AC or DC, the

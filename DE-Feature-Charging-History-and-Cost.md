@@ -241,6 +241,14 @@ Zwei Folgen, die man kennen sollte:
   Eine Ausnahme: Meldet der PV-Sensor bei Sonne unter dem Horizont „unbekannt“
   (viele Wechselrichter gehen nachts offline), zählt er als 0 W, sodass auch
   eine Ladung in der Nacht auf Netz und Hausspeicher aufgeteilt wird.
+- **Ein Neustart während einer Ladung hinterlässt eine Lücke**. Die Ladung läuft
+  weiter, und die Energie, die sie während des Neustarts von Home Assistant
+  aufgenommen hat, zählt in ihrer Summe mit. Für sie wurde aber kein Sensor
+  gelesen, sie hat also weder Quelle noch Preis. Die Karte zählt sie als „nicht
+  zuordenbar“, damit die Aufteilung einer Ladung immer die ganze Ladung ergibt,
+  und im Detail der Ladung steht, dass Home Assistant währenddessen neu gestartet
+  wurde. Auch das Speichern eines Konfigurieren-Bildschirms startet die
+  Integration neu.
 
 ### Was es kostet
 
@@ -286,6 +294,27 @@ Danach bekommst du pro Fahrzeug:
   ohne diesen Wert. Nicht bei einem Plug-in-Hybrid, dessen Kilometerstand auch die
   mit Kraftstoff gefahrenen Kilometer zählt
   ([warum](DE-Feature-Efficiency-and-Range#plug-in-hybride)).
+
+### Eintragen, was eine Ladung gekostet hat
+
+Eine Ladung unterwegs hat keine Kosten, außer BMW hat sie abgerechnet, und ein
+Betrag von BMW oder aus dem Tarif passt nicht immer zu dem, was du bezahlt hast.
+Tippe die Ladung in der
+[Ladeansicht](DE-The-Dashboard-Card#charging-history-view-charging) an, trage die
+Summe vom Beleg unter **Bezahlt** ein und tippe **Speichern**.
+Der Betrag gilt in der Währung unter **Konfigurieren → Ladekosten & Verlauf**,
+und die Karte markiert ihn als *eingetragen*.
+
+Ein eingetragener Betrag ersetzt den von BMW und den aus dem Tarif und zählt
+überall, wo Kosten zählen: in der Monatssumme, bei **Ladekosten (dieser Monat)**,
+bei den Kosten pro 100 km und im Export. Der ersetzte Betrag bleibt erhalten:
+**Entfernen** holt ihn zurück, und ein späterer Import des BMW-Verlaufs
+aktualisiert diesen aufbewahrten Betrag, ohne deinen anzufassen. Die
+Langzeitstatistik übernimmt den neuen Betrag beim nächsten `import_statistics`.
+
+Automationen können dasselbe mit
+[`bavariandata.set_charge_cost`](DE-Services-Reference#set_charge_cost); die
+`session_id` des Ereignisses `bavariandata_charging_stopped` benennt die Ladung.
 
 ## Netzenergie oder Batterieenergie
 

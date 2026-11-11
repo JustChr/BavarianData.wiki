@@ -215,6 +215,12 @@ Two consequences worth knowing:
   what *could* be attributed. One exception: a PV sensor that reads unknown
   while the sun is down (many inverters go offline at night) counts as 0 W, so
   a night charge is still split between grid and house battery.
+- **A restart during a charge leaves a gap**. The charge carries on, and the
+  energy it took while Home Assistant was restarting still counts in its total,
+  but no sensor was read for it, so it has no source and no price. The card
+  counts it as unattributed, so a charge's breakdown always adds up to the
+  charge, and the charge's detail says Home Assistant restarted during it.
+  Saving a Configure screen restarts the integration too.
 
 ### What it costs
 
@@ -255,6 +261,25 @@ You then get, per vehicle:
   away from home, which has no cost, leaves the month without one. Not on a
   plug-in hybrid, whose odometer also counts the kilometers driven on fuel
   ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
+
+### Entering what a charge cost
+
+A charge away from home has no cost unless BMW billed it, and a figure from BMW
+or the tariff may not match what you paid. Tap the charge on the
+[charging view](The-Dashboard-Card#charging-history-view-charging), type the total
+from the receipt into **Paid** and press **Save**. The amount is in the currency
+set under **Configure → Charging costs & history**, and the card marks it
+*entered*.
+
+An entered amount replaces BMW's figure and the tariff's, and counts wherever a
+cost does: the month's total, **Charging Cost (This Month)**, cost per 100 km and
+the export. The figure it replaced is kept: **Remove** brings it back, and a
+later import of BMW's history updates that kept figure without touching yours.
+The long-term statistics take the new amount on the next `import_statistics`.
+
+Automations can do the same with
+[`bavariandata.set_charge_cost`](Services-Reference#set_charge_cost); the
+`session_id` of the `bavariandata_charging_stopped` event names the charge.
 
 ## Grid energy vs. battery energy
 
