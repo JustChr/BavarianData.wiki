@@ -51,8 +51,10 @@ Obergrenze, nie eine Korrektur: Ein Ladevorgang, der zu niedrig gemessen hat,
 bleibt unangetastet, weil nichts einen zu niedrigen Messwert von einer wirklich
 langsamen Ladung unterscheiden kann. Die Grenze gilt für die Summe, nicht für jeden
 einzelnen Schritt, daher holt eine zurückgehaltene Ladung, die auf einen
-Ladezustandswert wartet, alles wieder auf, sobald er eintrifft. Sind Ladezustand
-oder Kapazität unbekannt, gilt keine Grenze.
+Ladezustandswert wartet, alles wieder auf, sobald er eintrifft. Ein Ladevorgang
+ohne eigenen Ladezustandswert bleibt trotzdem auf das begrenzt, was die Batterie
+vom Startstand aus füllt (von leer, wenn auch der unbekannt ist). Nur ohne
+Kapazität gilt keine Grenze.
 
 Das gilt auch für ein Auto, das während der Ladung schläft und den neuen
 Ladezustand erst mit dem Ende der Ladung schickt: Beim Abschluss wird die Ladung
@@ -332,7 +334,7 @@ Netz geliefert hat. Zwei Wege, das auszugleichen:
   oder einer, der weit weniger als der Akku aufnahm oder fast das Doppelte meldet —,
   wird abgelehnt statt geglaubt, und der Ladevorgang behält seinen batterieseitigen
   Wert. Details und Fehlerfälle:
-  [evcc- & Wallbox-Brücke](DE-Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history).
+  [MQTT-Brücke (evcc & mehr)](DE-Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history).
 - **Ladeverluste in Prozent** — sonst den Batteriewert um deine Ladeverluste
   hochrechnen (**Ladeverluste (%)**). Standard ist **0 %**, weil eine erfundene
   Korrektur wie eine Messung aussähe. Mit verknüpftem Wallbox-Zähler brauchst du

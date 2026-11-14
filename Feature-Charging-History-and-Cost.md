@@ -47,7 +47,9 @@ arrives a whole percent at a time. It is a ceiling, never a correction: a
 session that under-read is left alone, because nothing can tell an under-read
 from a genuinely slow charge. The bound applies to the total rather than to each
 step, so a charge held back while a SoC reading is pending recovers in full the
-moment it lands. Where SoC or capacity is unknown, no bound applies.
+moment it lands. A session with no SoC reading of its own is still held to what
+fills the battery from the level it started at (from empty, if even that is
+unknown). Only without a capacity does no bound apply.
 
 That includes a car that sleeps through its charge and sends the new level only
 with the end of it: the charge is settled against that reading once more when it
@@ -294,7 +296,7 @@ delivered. Two ways to reconcile:
   reading that can't be right — a meter that reset, or one reporting far less
   than the pack absorbed or nearly twice it — is refused rather than believed, and
   the session keeps its battery-side figure. Details and the failure cases:
-  [evcc & wallbox bridge](Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history).
+  [MQTT bridge (evcc & more)](Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history).
 - **Loss percentage** — otherwise gross the battery figure up by your charging
   losses (`charging_loss_percent`). It stays at **0 %** by default, because an
   invented correction would look like a measurement. With a wallbox meter bound
