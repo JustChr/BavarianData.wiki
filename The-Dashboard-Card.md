@@ -123,7 +123,7 @@ charging tiles.
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-plain.png" alt="Overview of a car that proved neither drivetrain: Ready to go, its range as the big number and the odometer beside it, nothing about charging" width="260" />
 </p>
 
-With **Configure → [Vehicle image](Settings-Reference#vehicle-image)** set to
+With **Configure → [Your car](Settings-Reference#your-car) → Picture source** set to
 BMW's configurator, the picture is your exact car, and dragging across it (mouse
 or finger) turns it all the way round. The picture also follows the car:
 
@@ -137,7 +137,7 @@ or finger) turns it all the way round. The picture also follows the car:
   with the open part lit up.
 - **Interior.** The seat button switches to a 360° panorama of the interior,
   in the upholstery picked under
-  [Configure → Vehicle image → Upholstery](Settings-Reference#vehicle-image) (BMW's default
+  [Configure → Your car → Upholstery](Settings-Reference#your-car) (BMW's default
   otherwise); drag to look around.
 
 <p align="center">
@@ -202,6 +202,17 @@ the picture with the distance and minutes so far; tap it for the full
 attributes. It follows the *Trip in Progress* entity, so it lingers for a few
 minutes after you arrive ([why](Feature-Trips#seeing-the-drive-thats-happening-now)).
 
+While the parked car heats, cools or airs itself before you leave, the same spot
+shows what it is doing (*Heating*, *Cooling*, *Ventilation*) and when it ends,
+from the car's own preconditioning status and remaining time; tap it for the
+entity. It never shows during a drive (cabin climate on the road isn't
+preconditioning), and it goes once the status turns idle or the remaining time has
+run out. Cars that don't stream the preconditioning status never show it.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-hero-preconditioning.png" alt="The overview's picture while the parked i5 preheats: a badge at the bottom reading Heating, until 06:36 PM" width="300" />
+</p>
+
 Pin a specific vehicle with `device:` (device id) or `vin:`.
 
 ### Choosing the tiles
@@ -225,7 +236,7 @@ doing.
 | `plug` | Whether the cable is in |
 | `time_to_full` | When the charge will be done (the clock time) |
 | `tires` | The lowest and highest tire pressure, green, amber or red as in the [Tires view](#tires-cluster-tire) |
-| `location` | The zone the car is in, from its device tracker |
+| `location` | The zone the car is in, from its device tracker. A tap opens the tracker with its map; the arrow in the corner opens directions to the car in your phone's map app (Apple Maps on an iPhone, iPad or Mac, Google Maps elsewhere). Nothing is sent until you tap it. |
 | `lock` | Locked, unlocked or secured |
 | `distance_month` | The distance driven this month |
 | `battery_12v` | The 12 V battery |
@@ -259,8 +270,9 @@ how many of them away. Under them, a bar of where the energy came from (sun,
 house battery, grid, away) and the kWh of each day. Then the month's sessions,
 newest first: the date, the charge from → to as a small bar, a Home/Away badge,
 the energy and, under it, the cost. Tap a session to expand its **power curve**
-(with its average as a dashed line), peak and average power, duration, and grid
-energy. Below them, **Paid** takes what the charge cost from a receipt, which
+(with its average as a dashed line), peak and average power, duration, and
+*At the plug*: what the wallbox meter or BMW counted at the wall, solar
+included (where it came from is the *Energy source* line). Below them, **Paid** takes what the charge cost from a receipt, which
 replaces BMW's or the tariff's figure until you **Remove** it
 ([see Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost)).
 **CSV** and **Report** buttons export the month you are viewing
@@ -435,7 +447,9 @@ kilometers is the consumption, shown for stretches of at least 150 km. The car
 reports its tank to within a few liters, so one stretch can be off by a liter or
 so per 100 km; the average over several is the figure to trust. A car that sends
 only a percentage gets its refuels listed but no l/100 km, because a percentage
-can't be turned into liters without the tank size.
+can't be turned into liters without the tank size: enter it under
+[Configure → Your car → Car details](Settings-Reference#car-details), and the
+percentage stands in for the liters whenever BMW's own are out of date.
 
 The log starts the day you update, so the first figure needs two refuels. It
 spends **no API quota** ([service](Services-Reference#get_fuel_history)).
@@ -691,7 +705,7 @@ shape: countryman   # sedan · countryman — omit to pick it from BMW's vehicle
 
 Other models, including the other MINIs, use the sedan for now.
 
-With **Configure → [Vehicle image](Settings-Reference#vehicle-image)** set to
+With **Configure → [Your car](Settings-Reference#your-car) → Picture source** set to
 BMW's configurator, the drawing takes your car's real paint color, sampled from
 the configurator's picture. For a MINI, BMW also has a real photo from above,
 which the tires view then shows instead of the drawing (the tire readings stay
@@ -719,7 +733,7 @@ view: equipment
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-equipment.png" alt="Equipment card: paint, wheels and trim with their swatches, then packages and the other options, each with BMW's picture and its option code" width="360" />
 </p>
 
-It needs **Configure → [Vehicle image](Settings-Reference#vehicle-image)** set to
+It needs **Configure → [Your car](Settings-Reference#your-car) → Picture source** set to
 BMW's configurator, which names the codes in BMW's basic vehicle info; until
 then the card says so. The names are BMW's, in the language BMW's market for
 your car offers: English where it has it, otherwise the market's own (a car

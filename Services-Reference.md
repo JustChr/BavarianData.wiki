@@ -28,7 +28,7 @@ hand just fetches early and spends an extra request.
 
 | Service | What it fetches |
 | --- | --- |
-| `bavariandata.fetch_telematic_data` | Current contents of the telematics container — every field BMW cannot stream, in one request. Without a `vin` it refreshes **every vehicle on the account**, one request each. |
+| `bavariandata.fetch_telematic_data` | Current contents of the telematics container — every field BMW cannot stream, and the streamable fields of your data groups, in one request. Without a `vin` it refreshes **every vehicle on the account**, one request each. |
 | `bavariandata.fetch_vehicle_mappings` | Vehicles linked to the account and their PRIMARY/SECONDARY status. A primary car this entry has not seen yet is added as a device (one more request, once). It does not switch on streaming — tick the car's fields in the portal via **Configure → Choose streamed data**. |
 | `bavariandata.fetch_basic_data` | Static vehicle metadata (model, series, …). |
 | `bavariandata.fetch_charging_history` | BMW's charging sessions (paginated; optional `from`/`to`), imported into local history and enriched with measured grid energy. |
@@ -180,7 +180,8 @@ engine keeps a fuel log; a battery car answers with an empty list.
 - **`average`** — `{l_per_100km, km, litres, windows}` over the last 12 months:
   total liters over total km of every measurable stretch between two refuels.
   `null` until there is one. A stretch counts once it is at least 150 km long,
-  and only if it comes out between 2 and 30 l/100 km.
+  and only if it comes out between 2 and 30 l/100 km (on a plug-in hybrid,
+  anything up to 30).
 - **`since_refuel`** — `{km, litres, l_per_100km}` since the newest refuel;
   the figure only once the stretch is 150 km long.
 - **`tank`** — `litres`, `percent` and `range_km` now.
@@ -218,9 +219,12 @@ See [MQTT bridge (evcc & more)](Feature-evcc-and-Wallbox-Bridge).
 
 ### `set_charge_cost`
 `vin`, `session_id` (the `id` from `get_charging_sessions`, or the
-`bavariandata_charging_stopped` event's `session_id`), `amount` (optional). The
-amount is the charge's total in the currency set under **Configure → Charging
-costs & history**; it replaces BMW's or the tariff's cost, which is kept. Leave
+`bavariandata_charging_stopped` event's `session_id`), `amount` (optional), `fees`
+(optional). The amount is the charge's total in the currency set under
+**Configure → Charging costs & history**; it replaces BMW's or the tariff's cost,
+which is kept. `fees` is the part of that total that was not energy, such as a
+public charger's time or parking fee: the total stays the amount, and the export
+shows the fees in a column of their own. Fees above the amount are refused. Leave
 `amount` out to take an entered amount back and restore that cost. Writes the
 local store only. See
 [Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost).

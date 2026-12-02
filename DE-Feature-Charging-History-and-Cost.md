@@ -99,11 +99,11 @@ beginnen, lädt das Auto oft erst eine Minute und meldet sich dann bis 01:00 als
 *pausiert*. Solange das Auto *pausiert* meldet und das Kabel steckt (bis zu
 einem Tag), sind diese Minute und die Ladung in der Nacht ein Ladevorgang, und
 die Wartezeit zählt nicht als Ladezeit: Dauer und Durchschnittsleistung lassen
-sie weg. Jede andere längere Pause
-wird als **zwei Ladevorgänge** aufgezeichnet, auch wenn das Kabel die ganze Zeit
-steckte. Solarladen, das eine lange Wolke abwartet, kann deshalb mehrere
-Ladevorgänge an einem Tag hinterlassen. Ziehst du das Kabel, endet der
-Ladevorgang sofort. Er endet zu dem Zeitpunkt, an dem das Laden aufgehört hat.
+sie weg. Jede andere längere Pause beendet den Ladevorgang, während sie
+passiert, auch wenn das Kabel steckt (Solarladen, das eine lange Wolke abwartet,
+zum Beispiel), und beim Abziehen werden die Abschnitte ein Ladevorgang
+([einmal einstecken, ein Ladevorgang](#one-plug-in-one-session)). Ziehst du das
+Kabel, endet der Ladevorgang sofort. Er endet zu dem Zeitpunkt, an dem das Laden aufgehört hat.
 Meldet das Auto den Ladevorgang als beendet, kommen seine Ereignisse zum
 Ladeende (`bavariandata_charging_stopped` und die Auslöser, die darauf aufbauen)
 sofort. Hört das Laden unter dem Ziel auf, löst nach zwei Minuten zuerst
@@ -113,6 +113,50 @@ vorbei ist, mit steckendem Kabel bis zu fünf Minuten später
 
 Die Aufbewahrung stellst du mit **Verlauf aufbewahren (Monate)** unter
 **Konfigurieren → Ladekosten & Verlauf** ein (0 = alles behalten).
+
+<a id="one-plug-in-one-session"></a>
+
+### Einmal einstecken, ein Ladevorgang
+
+BMW führt einen Eintrag vom Einstecken bis zum Abziehen, und BavarianData tut
+das auch, sobald das Kabel draußen ist. Ein Auto mit Zeitplan lädt an einem
+Einstecken oft mehrmals: kurz direkt nach dem Einstecken, in der Nacht, und
+zur Vorklimatisierung vor der Abfahrt. Live wird jeder dieser Abschnitte
+aufgezeichnet und gemeldet, wie er passiert, damit *Laden beendet* kommt, wenn
+die Ladung endet, und nicht erst, wenn du am nächsten Morgen absteckst. Ziehst
+du das Kabel, werden die Abschnitte seit dem Einstecken ein Ladevorgang: die
+Werte des Zählers, die Energie, die Kosten und der Energiemix addiert, die
+Lücken als Pausenzeit gezählt.
+
+Der Ladevorgang behält jeden Abschnitt (`runs` in `get_charging_sessions`). So
+verteilt das Energie-Dashboard die Energie auf die Stunden, in denen sie
+wirklich geflossen ist, und nicht über die Wartezeit in der Nacht, und der
+Batteriezustand lässt die Vorklimatisierung weg. Die `session_id`, die das
+`bavariandata_charging_stopped` jedes Abschnitts mitbrachte, findet den
+Ladevorgang weiterhin, auch für `set_charge_cost`.
+
+Kommt das Abziehen nie bei Home Assistant an, beendet die nächste Fahrt das
+Einstecken. Die Abschnitte bleiben getrennt, wenn dein Auto nicht meldet, ob es
+angesteckt ist, wenn du für einen davon Kosten eingetragen hast, oder wenn dein
+Wallbox-Zähler nur einen Teil davon gemessen hat. BMWs Ladeverlauf führt sie
+dann zusammen ([frühere Ladungen importieren](#importing-past-charges-from-bmw)).
+Einstecken vor v0.9.35-beta.3 bleibt, wie es aufgezeichnet wurde.
+
+### Vorklimatisierung am Kabel
+
+Manche Autos melden *lädt*, während sie sich am Kabel nur heizen oder kühlen,
+für eine im Auto eingestellte Abfahrtszeit: Die Batterie ist schon voll, und der
+Strom geht in den Innenraum und die Temperatur der Batterie. So ein Lauf wird
+trotzdem als Ladevorgang aufgezeichnet, mit Energie und Kosten, und zählt in den
+Monatssummen, denn bezahlt hat ihn das Haus. In der Karte ist er als
+**Vorklimatisierung** markiert, und sein Eintrag sagt `preconditioning_only: true`.
+Ein Ladevorgang bekommt die Markierung, wenn das Auto die Vorklimatisierung als
+aktiv gemeldet hat, während er lief, und der Ladestand nicht gestiegen ist. Eine
+Ladung, bei der das Auto zugleich heizt und die Batterie zulegt, bleibt eine
+normale Ladung. Beim Abziehen wird eine Vorklimatisierung nach einer Ladung Teil
+des Ladevorgangs dieses Einsteckens
+([einmal einstecken, ein Ladevorgang](#one-plug-in-one-session)), der dann eine
+normale Ladung ist, mit der Vorklimatisierung als einem seiner Abschnitte.
 
 ### Neustart während das Auto lädt
 
@@ -261,11 +305,12 @@ Zwei Folgen, die man kennen sollte:
 
 ### Was es kostet
 
-Setze **Wert des eigenen Solarstroms pro kWh** — meist deine Einspeisevergütung,
-also das Geld, auf das du verzichtest, wenn du nicht einspeist —, und die Kosten
-einer Ladung zeigen, was sie dich wirklich gekostet hat. Bleibt das Feld leer,
-wird Solarstrom mit deinem Bezugspreis bewertet, bisherige Summen behalten also
-ihre Bedeutung und nur der Mix ist neu.
+Setze **Wert des eigenen Solarstroms** — meist deine Einspeisevergütung, also das
+Geld, auf das du verzichtest, wenn du nicht einspeist —, und die Kosten einer
+Ladung zeigen, was sie dich wirklich gekostet hat: ein fester Wert oder eine
+**Preis-Entität** für einen dynamischen Einspeisepreis, gelesen während das Auto
+lädt. Bleibt es beim **Bezugspreis**, wird Solarstrom wie Netzstrom bewertet,
+bisherige Summen behalten also ihre Bedeutung und nur der Mix ist neu.
 
 Energie aus dem Hausspeicher wird **immer** mit dem Bezugspreis bewertet, der zu
 diesem Zeitpunkt galt. Ihr Inhalt kann mittags vom Dach oder nachts um drei aus
@@ -289,7 +334,9 @@ Das richtest du unter **Konfigurieren → Ladekosten & Verlauf** ein
   Ende galt.
 
 > Solange du keine Preisquelle wählst, **werden gar keine Kosten-Entitäten
-> angelegt** — ein falscher Wert wäre schlimmer als keiner.
+> angelegt** — ein falscher Wert wäre schlimmer als keiner. Ein Preis, der
+> eingetragen ist, während die Preisquelle noch auf **Keine** steht, wird beim
+> Speichern abgelehnt, damit er nicht ungenutzt bleibt.
 
 Danach bekommst du pro Fahrzeug:
 
@@ -320,6 +367,12 @@ bei den Kosten pro 100 km und im Export. Der ersetzte Betrag bleibt erhalten:
 **Entfernen** holt ihn zurück, und ein späterer Import des BMW-Verlaufs
 aktualisiert diesen aufbewahrten Betrag, ohne deinen anzufassen. Die
 Langzeitstatistik übernimmt den neuen Betrag beim nächsten `import_statistics`.
+
+Eine öffentliche Ladesäule berechnet oft Zeit oder Parken zusätzlich zur Energie.
+Trag diesen Teil neben dem Betrag unter **davon Gebühren** ein: Der Betrag bleibt
+die Summe der Ladung (er ist das, was du bezahlt hast), und die Details der Ladung
+sowie die Spalte `cost_fees` im [Export](DE-Feature-Export) zeigen die Gebühren
+getrennt, sodass sich die Energiekosten davon unterscheiden lassen.
 
 Automationen können dasselbe mit
 [`bavariandata.set_charge_cost`](DE-Services-Reference#set_charge_cost); die
@@ -371,6 +424,13 @@ Eintrag auch kurze Teile derselben Ladung ein, die der Zähler nicht gemessen ha
 gilt BMWs Wert für die ganze Ladung. Dieser Dienst **verbraucht**
 API-Kontingent (eine oder mehrere deiner 50 pro Tag). Ohne **Von** und **Bis**
 holt er die letzten 30 Tage.
+
+BMW führt **einen Eintrag vom Einstecken bis zum Abziehen**, wie BavarianData
+nach dem Abziehen ([einmal einstecken, ein Ladevorgang](#one-plug-in-one-session)).
+Abschnitte, die noch getrennt waren (weil dein Auto das Kabel nicht meldet, zum
+Beispiel), werden auf dieselbe Weise ein Ladevorgang, wenn BMWs Verlauf ankommt.
+BMWs Kennzeichen *vorkonditioniert* beschreibt dann diesen ganzen Ladevorgang, so
+wie BMW es meint.
 
 <a id="repairing-charges-from-before-v096"></a>
 

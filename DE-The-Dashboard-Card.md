@@ -130,7 +130,7 @@ keine Lade-Kacheln.
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-overview-plain.png" alt="Übersicht eines Autos, das keinen Antrieb bewiesen hat: Startklar, die Reichweite als große Zahl und der Kilometerstand daneben, nichts zum Laden (Screenshot englisch)" width="260" />
 </p>
 
-Ist **Konfigurieren → [Fahrzeugbild](DE-Settings-Reference#fahrzeugbild)** auf
+Ist **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle** auf
 BMWs Konfigurator gestellt, ist das Bild genau dein Auto, und Ziehen darüber (Maus
 oder Finger) dreht es einmal ganz herum. Das Bild folgt auch dem Auto:
 
@@ -144,7 +144,7 @@ oder Finger) dreht es einmal ganz herum. Das Bild folgt auch dem Auto:
   [Zeichnung von oben](#security--closures-cluster-closures) in der Ecke, mit dem
   offenen Teil hervorgehoben.
 - **Innenraum.** Der Sitz-Knopf wechselt zu einem 360°-Panorama des Innenraums,
-  in der unter [Konfigurieren → Fahrzeugbild → Polsterung](DE-Settings-Reference#fahrzeugbild)
+  in der unter [Konfigurieren → Dein Auto → Polsterung](DE-Settings-Reference#dein-auto)
   gewählten Polsterung (sonst BMW-Standard); zum Umsehen ziehst du darüber.
 
 <p align="center">
@@ -212,6 +212,18 @@ mit Strecke und Minuten bisher; antippen für die vollständigen Attribute. Es f
 der Entität *Fahrt aktiv* und bleibt daher nach der Ankunft noch ein paar Minuten
 stehen — [warum](DE-Feature-Trips#seeing-the-drive-thats-happening-now).
 
+Heizt, kühlt oder lüftet sich das geparkte Auto vor der Abfahrt, zeigt dieselbe
+Stelle, was es gerade tut (*Heizen*, *Kühlen*, *Lüften*) und bis wann – aus dem
+eigenen Vorklimatisierungsstatus des Autos und seiner Restzeit; antippen öffnet die
+Entität. Während einer Fahrt erscheint es nie (Klimatisierung unterwegs ist keine
+Vorklimatisierung), und es verschwindet, sobald der Status auf Ruhe wechselt oder die
+Restzeit abgelaufen ist. Autos, die den Vorklimatisierungsstatus nicht streamen,
+zeigen es nie.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-hero-preconditioning-de.png" alt="Das Bild der Übersicht, während der geparkte i5 vorheizt: unten ein Abzeichen mit Heizen, bis 18:36" width="300" />
+</p>
+
 Ein bestimmtes Fahrzeug legst du mit `device:` (Geräte-ID) oder `vin:` fest.
 
 ### Kacheln wählen
@@ -237,7 +249,7 @@ das Auto gerade tut.
 | `plug` | Ob das Kabel steckt |
 | `time_to_full` | Wann die Ladung fertig ist (die Uhrzeit) |
 | `tires` | Den niedrigsten und höchsten Reifendruck, grün, gelb oder rot wie in der [Reifen-Ansicht](#tires-cluster-tire) |
-| `location` | Die Zone, in der das Auto steht, aus seinem Device Tracker |
+| `location` | Die Zone, in der das Auto steht, aus seinem Device Tracker. Ein Tippen öffnet den Tracker mit seiner Karte; der Pfeil in der Ecke öffnet die Route zum Auto in der Karten-App deines Handys (Apple Karten auf iPhone, iPad oder Mac, sonst Google Maps). Gesendet wird erst, wenn du ihn antippst. |
 | `lock` | Verriegelt, entriegelt oder gesichert |
 | `distance_month` | Die diesen Monat gefahrene Strecke |
 | `battery_12v` | Die 12-V-Batterie |
@@ -277,7 +289,8 @@ die Ladevorgänge des Monats, neueste zuerst: Datum, der Ladestand von → bis a
 kleiner Balken, ein Abzeichen Zuhause/Unterwegs, die Energie und darunter die
 Kosten. Tippe einen Ladevorgang an für seine **Ladekurve** (mit dem Durchschnitt
 als gestrichelter Linie), Spitzen- und Durchschnittsleistung, Dauer und
-Netzenergie. Darunter nimmt **Bezahlt** an, was die Ladung laut Beleg gekostet
+*Ab Steckdose*: was der Wallbox-Zähler oder BMW an der Wand gezählt hat, Solar
+eingeschlossen (woher es kam, zeigt die Zeile *Energiequelle*). Darunter nimmt **Bezahlt** an, was die Ladung laut Beleg gekostet
 hat; das ersetzt den Betrag von BMW oder aus dem Tarif, bis du ihn **entfernst**
 ([siehe Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat)).
 Die Schaltflächen **CSV** und **Bericht** exportieren den
@@ -466,7 +479,9 @@ streamt), während das Auto steht. Zwischen zwei Tankvorgängen ist das, was der
 Strecke kann also um etwa einen Liter pro 100 km danebenliegen; verlässlich ist der
 Durchschnitt über mehrere. Ein Auto, das nur Prozent sendet, bekommt seine
 Tankvorgänge aufgelistet, aber kein l/100 km, weil sich Prozent ohne die Tankgröße
-nicht in Liter umrechnen lassen.
+nicht in Liter umrechnen lassen: Trag sie unter
+[Konfigurieren → Dein Auto → Fahrzeugdaten](DE-Settings-Reference#fahrzeugdaten)
+ein, dann steht der Prozentwert für die Liter, wann immer BMWs eigene veraltet sind.
 
 Das Protokoll beginnt mit dem Tag des Updates, der erste Wert braucht also zwei
 Tankvorgänge. Es verbraucht **kein API-Kontingent**
@@ -743,7 +758,7 @@ shape: countryman   # sedan · countryman — weglassen, um sie aus BMWs Fahrzeu
 
 Andere Modelle, auch die übrigen MINIs, bekommen vorerst die Limousine.
 
-Ist **Konfigurieren → [Fahrzeugbild](DE-Settings-Reference#fahrzeugbild)** auf
+Ist **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle** auf
 BMWs Konfigurator gestellt, trägt die Zeichnung die echte Lackfarbe deines Autos,
 abgelesen am Bild des Konfigurators. Für einen MINI hat BMW auch ein echtes Foto
 von oben, das die Reifen-Ansicht dann statt der Zeichnung zeigt (die
@@ -774,7 +789,7 @@ view: equipment
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-equipment.png" alt="Karte Ausstattung: Lack, Räder und Leisten mit ihren Farbmustern, dann Pakete und die übrigen Optionen, jede mit BMWs Bild und ihrem Options-Code" width="360" />
 </p>
 
-Dafür muss **Konfigurieren → [Fahrzeugbild](DE-Settings-Reference#fahrzeugbild)**
+Dafür muss **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle**
 auf BMWs Konfigurator stehen, der die Codes aus BMWs Fahrzeug-Basisdaten
 benennt; bis dahin sagt die Karte das. Die Namen sind BMWs eigene, in der
 Sprache, die BMWs Markt für dein Auto anbietet: Englisch, wo es das gibt, sonst

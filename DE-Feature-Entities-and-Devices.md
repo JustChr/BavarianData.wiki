@@ -128,9 +128,9 @@ Keine andere Entität hat sie.
 
 BMW CarData liefert genau ein Bild pro Auto, eine Seitenansicht, und andere
 Blickwinkel lassen sich über die API nicht abrufen. **Konfigurieren →
-Fahrzeugbild** kann stattdessen auf BMWs Online-Konfigurator umstellen: genau dein
+Dein Auto → Bildquelle** kann stattdessen auf BMWs Online-Konfigurator umstellen: genau dein
 Auto als 360°-Drehansicht, ohne Anfragen zu kosten, aber über einen inoffiziellen
-BMW-Dienst ([mehr](DE-Settings-Reference#fahrzeugbild)). Die Entität zeigt dann
+BMW-Dienst ([mehr](DE-Settings-Reference#dein-auto)). Die Entität zeigt dann
 die Dreiviertel-Frontansicht des Konfigurators und trägt Attribute für die
 Karte: `configurator_spin`, `configurator_interior`, `configurator_top` (MINIs),
 `paint_color`, `equipment`, die Werksoptionen des Autos mit Namen, und
@@ -281,6 +281,35 @@ Gibt es keinen Sensor *Ladekabel* und bleibt *Status der Ladesteckverbindung*
 nach dem Einstecken leer, prüfe, ob die Stecker-Felder in deiner Datenauswahl
 angehakt sind: **Konfigurieren → Gestreamte Daten auswählen** hakt sie für dich
 an. Sind sie angehakt und kommen trotzdem nie an, sendet dein Auto sie nicht.
+
+## Kann ich eine Entität deaktivieren?
+
+<a id="can-i-disable-an-entity"></a>
+
+Ja, jede. Nichts, was BavarianData berechnet, liest die eigenen Entitäten: die
+Ladezustands-Vorhersage, Ladevorgänge und Kosten, Fahrten, die evcc- und
+ABRP-Anbindung und der Servicekalender arbeiten direkt mit dem Stream. Deaktiviere
+einen Sensor unter *Einstellungen → Geräte & Dienste → BavarianData → dein Auto*,
+dann sind nur dieser Sensor und sein Verlauf weg.
+
+Entitäten nutzen dagegen:
+
+- Die [Dashboard-Karte](DE-The-Dashboard-Card) zeigt die Entitäten, die sie
+  findet. Deaktivierst du eine, verschwindet ihre Kachel oder Zeile; wo es mehrere
+  Kandidaten gibt (Verriegelung, Reichweite, Ladezustand), nimmt sie den nächsten.
+- Deine eigenen Automationen, Skripte und Dashboards, und die
+  [Blueprints](DE-Feature-Automations), in denen du selbst eine Entität gewählt hast.
+
+Viele Entitäten sehen gleich aus, weil BMW dasselbe auf mehreren Wegen sendet: ein
+Feld über den Stream, ein anderes nur bei der
+[täglichen Aktualisierung](DE-Feature-API-Quota#the-daily-refresh). Die Abschnitte
+oben sagen, welche du behalten solltest, für die
+[Verriegelung](#which-lock-entity-to-use), die
+[Reichweite](#which-range-entity-to-use), den
+[Ladezustand](#which-state-of-charge-entity-to-use) und das
+[Kabel](#which-plug-entity-to-use). Ein Sensor, der sich nur bei der täglichen
+Aktualisierung ändert (die meisten Ladeeinstellungen: Timer-Art, Ladefenster,
+AC-Begrenzung, Phasen), kann mitten im Laden einen veralteten Stand zeigen.
 
 ## Entitätsnamen und deine Sprache
 

@@ -149,7 +149,7 @@ ausgelöst, für YAML-Automationen und Node-RED (beobachten kannst du sie unter
 | Ereignis | Wird ausgelöst, wenn | Daten |
 | --- | --- | --- |
 | `bavariandata_charging_started` | ein Ladevorgang beginnt | `soc`, `target_soc`, `status` |
-| `bavariandata_charging_stopped` | ein Ladevorgang endet (aus jedem Grund) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `complete` (`true`, wenn er sein Ziel erreicht hat) |
+| `bavariandata_charging_stopped` | ein Ladevorgang endet (aus jedem Grund) | `soc`, `target_soc`, `status`, `energy_kwh`, `cost`, `session_id`, `preconditioning_only` (`true`, wenn sich das Auto nur geheizt oder gekühlt hat), `complete` (`true`, wenn er sein Ziel erreicht hat) |
 | `bavariandata_charging_complete` | ein Ladevorgang **bei/über** dem Ziel-Ladezustand endet, auch einer, der während eines Neustarts von Home Assistant fertig wurde | wie `charging_stopped` |
 | `bavariandata_charging_interrupted` | ein Ladevorgang unter dem Ziel endet, während das Kabel noch steckt | wie `charging_stopped`, dazu `reason` |
 | `bavariandata_charging_paused` | das Laden unter dem Ziel aufhört, mit Kabel, für mehr als 2 Minuten | `soc`, `target_soc`, `status` |
@@ -199,7 +199,10 @@ schon installiert**: Du findest sie unter **Einstellungen → Automationen &
 Szenen → Blueprints**, wählst eines aus und füllst das Formular aus. Jedes
 Update der Integration bringt ihre neueste Fassung mit, und Automationen daraus
 übernehmen sie sofort. Ein Blueprint, das du von Hand geändert hast, bleibt ab
-dann so, wie es ist.
+dann so, wie es ist. Eines, das du nicht willst, löschst du in der Liste: Es
+bleibt gelöscht, auch nach Updates. Zurück bekommst du es, indem du seinen Link
+aus der Liste unten kopierst und unter **Blueprints → Blueprint importieren**
+einfügst.
 
 Die, die dir eine Nachricht schicken, nehmen deine **Handys** aus einer Liste
 (die Geräte der Home Assistant Companion-App). Ein vorher eingetippter
@@ -226,6 +229,8 @@ liegen, sodass Automationen daraus weiter funktionieren.
   beschränkt sie auf die gewählten Autos (leer: alle). Mit **Car picture** an
   trägt die Nachricht das Bild des Autos: klein neben dem Text, ganz, wenn du
   die Nachricht gedrückt hältst. Ein Auto ohne Bild bekommt die Nachricht ohne.
+  Ein Lauf, bei dem sich das Auto am Kabel nur geheizt oder gekühlt hat, sendet
+  nichts ([Vorklimatisierung am Kabel](DE-Feature-Charging-History-and-Cost#vorklimatisierung-am-kabel)).
   Bis v0.9.20 kamen bei einem Ladevorgang bis zum
   Ziel zwei Nachrichten, wenn *Only when target reached* aus war.
 - **Laden auf dem Sperrbildschirm** —

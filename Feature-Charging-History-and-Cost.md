@@ -88,10 +88,10 @@ set to start at 01:00, the car often charges for a minute first, then reports
 itself as *paused* until 01:00. As long as the car says *paused* and the cable
 is in (up to a day), that minute and the night's charge are one session, and the
 wait doesn't count as charging time: the duration and the average power leave
-it out. Any other longer pause is recorded as **two sessions**, even if
-the cable never came out, so solar charging that waits out a long cloud can
-leave several sessions on one day. Pulling the cable ends the session right
-away. The session ends when charging stopped. When the car reports the charge
+it out. Any other longer pause ends the session while it happens, even if the
+cable stays in (solar charging that waits out a long cloud, say), and the runs
+become one session when you unplug ([one plug-in, one session](#one-plug-in-one-session)).
+Pulling the cable ends the session right away. The session ends when charging stopped. When the car reports the charge
 as ended, its end events (`bavariandata_charging_stopped` and the triggers
 built on it) fire at once. A stop short of the target first fires
 *Charging paused* after two minutes; the end events follow once the wait is
@@ -100,6 +100,44 @@ over, up to five minutes later with the cable in
 
 Retention is set by **`history_retain_months`** under
 **Configure → Charging costs & history** (0 = keep everything).
+
+### One plug-in, one session
+
+BMW keeps one record from plug-in to unplug, and so does BavarianData once the
+cable is out. A car on a schedule often charges several times on one plug-in: a
+short charge right after plugging in, the night's charge, and preconditioning
+before you leave. Live, each of these runs is recorded and announced as it
+happens, so *charging finished* still arrives when the charge ends, not when you
+unplug the next morning. When you pull the cable, the runs since you plugged in
+become one session: the meter's figures, the energy, the cost and the energy mix
+are added up, and the gaps count as paused time.
+
+The session keeps each run (`runs` in `get_charging_sessions`). That way the
+Energy dashboard puts the energy in the hours it actually flowed, not across the
+night's wait, and battery health leaves preconditioning out. The `session_id`
+each run's `bavariandata_charging_stopped` carried still finds the session, for
+`set_charge_cost` too.
+
+If the unplug never reaches Home Assistant, the next drive ends the plug-in
+instead. The runs stay separate when your car doesn't report whether it is
+plugged in, when you entered a cost for one of them, or when your wallbox meter
+measured only some of them. BMW's charging history then brings them together
+([importing past charges](#importing-past-charges-from-bmw)). Plug-ins before
+v0.9.35-beta.3 stay as they were recorded.
+
+### Preconditioning on the cable
+
+Some cars report *charging* while they only heat or cool themselves on the
+cable, for a departure time set in the car: the battery is already full and the
+power goes into the cabin and the battery's temperature. Such a run is still
+recorded as a session, with its energy and cost, and counts in the month's
+totals, since the house paid for it. It is labelled **preconditioning** in the
+card, and its record says `preconditioning_only: true`. A session gets the
+label when the car reported preconditioning as active while it was open and the
+battery level didn't rise. A charge that also heats, with the battery gaining,
+stays a normal charge. When you unplug, a warm-up after a charge becomes part of
+that plug-in's session ([one plug-in, one session](#one-plug-in-one-session)),
+which is then a normal charge with the warm-up as one of its runs.
 
 ### Restarting while the car is charging
 
@@ -232,10 +270,11 @@ Two consequences worth knowing:
 
 ### What it costs
 
-Set **Value of own solar per kWh** — usually your feed-in tariff, the money you
-give up by not exporting — and a charge's cost becomes what it really cost you.
-Leave it empty and solar is billed at your import price, so existing totals keep
-their old meaning and only the mix is new information.
+Set **Value of own solar** — usually your feed-in tariff, the money you give up
+by not exporting — and a charge's cost becomes what it really cost you: a fixed
+value, or a **price entity** for a dynamic feed-in price, read while the car
+charges. Left at **Import price**, solar is billed like grid energy, so existing
+totals keep their old meaning and only the mix is new information.
 
 House-battery energy is **always** billed at the import price in force at the
 time. Its contents could have come from the roof at noon or from a cheap-hour
@@ -251,12 +290,13 @@ Set this up under **Configure → Charging costs & history**
 **price source**:
 
 - **Fixed price per kWh** — a flat rate you know.
-- **Live price entity** — point it at Tibber, Nordpool, aWATTar, … That entity is
+- **Price entity** — point it at Tibber, Nordpool, aWATTar, … That entity is
   sampled *while the car charges*, so a session spanning a price change is billed
   correctly rather than at whatever the price happened to be at the end.
 
 > Until you choose a price source, **no cost entities are created at all** — a
-> wrong number would be worse than none.
+> wrong number would be worse than none. A price filled in while the price
+> source is still **None** is refused when you save, so it can't go unused.
 
 You then get, per vehicle:
 
@@ -284,6 +324,12 @@ cost does: the month's total, **Charging Cost (This Month)**, cost per 100 km an
 the export. The figure it replaced is kept: **Remove** brings it back, and a
 later import of BMW's history updates that kept figure without touching yours.
 The long-term statistics take the new amount on the next `import_statistics`.
+
+A public charger often bills time or parking on top of the energy. Type that part
+into **of which fees** next to the amount: the amount stays the charge's total
+(it is what you paid), and the charge's details and the
+[export](Feature-Export)'s `cost_fees` column show the fees apart, so the energy
+cost can be told from them.
 
 Automations can do the same with
 [`bavariandata.set_charge_cost`](Services-Reference#set_charge_cost); the
@@ -327,6 +373,12 @@ and the cost billed from it, are kept. BMW's own billed cost still replaces it.
 If BMW's record also takes in short pieces of the same charge that the meter
 didn't measure, BMW's figure is used for the whole charge. This one **does** spend API quota (one or more of your 50 a day).
 Without **From** and **To** it fetches the last 30 days.
+
+BMW keeps **one record from plug-in to unplug**, as BavarianData does once you
+unplug ([one plug-in, one session](#one-plug-in-one-session)). Runs that were
+still separate (because your car doesn't report the cable, say) become one
+session when BMW's history arrives, in the same way. BMW's *preconditioned* flag
+then describes that whole session, as BMW means it.
 
 ### Repairing charges from before v0.9.6
 

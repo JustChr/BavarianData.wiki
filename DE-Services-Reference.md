@@ -30,7 +30,7 @@ von Hand aufgerufen holen sie nur früher ab und verbrauchen eine Anfrage mehr.
 
 | Dienst | Was er abruft |
 | --- | --- |
-| `bavariandata.fetch_telematic_data` | Aktueller Inhalt des Telematik-Containers — jedes Feld, das BMW nicht streamen kann, in einer Anfrage. Ohne `vin` werden **alle Fahrzeuge des Kontos** aktualisiert, je eine Anfrage. |
+| `bavariandata.fetch_telematic_data` | Aktueller Inhalt des Telematik-Containers — jedes Feld, das BMW nicht streamen kann, und die streambaren Felder deiner Datengruppen, in einer Anfrage. Ohne `vin` werden **alle Fahrzeuge des Kontos** aktualisiert, je eine Anfrage. |
 | `bavariandata.fetch_vehicle_mappings` | Mit dem Konto verknüpfte Fahrzeuge und ihr Status PRIMARY/SECONDARY. Ein primäres Fahrzeug, das dieser Eintrag noch nicht kennt, wird als Gerät angelegt (einmalig eine weitere Anfrage). Das Streaming schaltet das nicht ein — hake die Felder des Fahrzeugs im Portal über **Konfigurieren → Gestreamte Daten auswählen** an. |
 | `bavariandata.fetch_basic_data` | Statische Fahrzeugdaten (Modell, Baureihe, …). |
 | `bavariandata.fetch_charging_history` | BMWs Ladevorgänge (seitenweise; optional `from`/`to`), in den lokalen Verlauf importiert und um gemessene Netzenergie ergänzt. |
@@ -192,7 +192,8 @@ antwortet mit einer leeren Liste.
 - **`average`** — `{l_per_100km, km, litres, windows}` über die letzten 12 Monate:
   gesamte Liter durch gesamte km aller messbaren Strecken zwischen zwei
   Tankvorgängen. `null`, bis es eine gibt. Eine Strecke zählt ab 150 km und nur,
-  wenn sie zwischen 2 und 30 l/100 km ergibt.
+  wenn sie zwischen 2 und 30 l/100 km ergibt (bei einem Plug-in-Hybrid alles bis
+  30).
 - **`since_refuel`** — `{km, litres, l_per_100km}` seit dem neuesten Tankvorgang; der
   Wert erst, wenn die Strecke 150 km lang ist.
 - **`tank`** — `litres`, `percent` und `range_km` jetzt.
@@ -234,11 +235,15 @@ Siehe [MQTT-Brücke (evcc & mehr)](DE-Feature-evcc-and-Wallbox-Bridge).
 ### `set_charge_cost`
 
 `vin`, `session_id` (die `id` aus `get_charging_sessions` oder die `session_id`
-des Ereignisses `bavariandata_charging_stopped`), `amount` (optional). Der Betrag
-ist die Summe der Ladung in der Währung unter **Konfigurieren → Ladekosten &
-Verlauf**; er ersetzt die Kosten von BMW oder aus dem Tarif, die erhalten
-bleiben. Ohne `amount` wird ein eingetragener Betrag zurückgenommen und diese
-Kosten kommen zurück. Schreibt nur den lokalen Speicher. Siehe
+des Ereignisses `bavariandata_charging_stopped`), `amount` (optional), `fees`
+(optional). Der Betrag ist die Summe der Ladung in der Währung unter
+**Konfigurieren → Ladekosten & Verlauf**; er ersetzt die Kosten von BMW oder aus
+dem Tarif, die erhalten bleiben. `fees` ist der Teil dieser Summe, der nicht
+Energie war, etwa die Zeit- oder Parkgebühr einer öffentlichen Ladesäule: Die
+Summe bleibt der Betrag, und der Export zeigt die Gebühren in einer eigenen
+Spalte. Gebühren über dem Betrag werden abgelehnt. Ohne `amount` wird ein
+eingetragener Betrag zurückgenommen und diese Kosten kommen zurück. Schreibt nur
+den lokalen Speicher. Siehe
 [Eintragen, was eine Ladung gekostet hat](DE-Feature-Charging-History-and-Cost#eintragen-was-eine-ladung-gekostet-hat).
 
 ### `mark_trip_start`

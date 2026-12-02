@@ -117,10 +117,10 @@ Use them in templates, e.g. `{{ state_attr('image.my_car', 'vehicle_basic_data')
 No other entity has them.
 
 BMW CarData provides exactly one picture per car, a side view, and the API has
-no option for other angles. **Configure → Vehicle image** can switch the picture
+no option for other angles. **Configure → Your car → Picture source** can switch the picture
 to BMW's online configurator instead: your exact car as a 360° turntable, at no
 request cost, but through an unofficial BMW service
-([more](Settings-Reference#vehicle-image)). The entity then shows the
+([more](Settings-Reference#your-car)). The entity then shows the
 configurator's front three-quarter view, and carries attributes for the card:
 `configurator_spin`, `configurator_interior`, `configurator_top` (MINIs),
 `paint_color`, `equipment`, the car's factory options by name, and
@@ -251,6 +251,31 @@ If there is no *Charging Cable* sensor and *Charging Port plug state* stays empt
 after you plug in, check that the plug fields are ticked in your Data Selection:
 **Configure → Choose streamed data** ticks them for you. If they are ticked and
 still never arrive, your car doesn't send them.
+
+## Can I disable an entity?
+
+Yes, any of them. Nothing BavarianData works out reads its own entities: the
+state-of-charge prediction, charging sessions and costs, trips, the evcc and ABRP
+bridges and the service calendar all work from the stream itself. Disable a sensor
+under *Settings → Devices & Services → BavarianData → your car*, and only that
+sensor and its history are gone.
+
+What does use entities:
+
+- The [dashboard card](The-Dashboard-Card) shows the entities it finds. Disable
+  one and its tile or row goes away; where there are several candidates (the lock,
+  the range, the charge level), it takes the next one.
+- Your own automations, scripts and dashboards, and the
+  [blueprints](Feature-Automations) where you picked an entity yourself.
+
+Many entities look alike because BMW sends the same thing more than one way: one
+field on the stream, another only on the [daily refresh](Feature-API-Quota#the-daily-refresh).
+The sections above say which one to keep for the [lock](#which-lock-entity-to-use),
+the [range](#which-range-entity-to-use), the
+[charge level](#which-state-of-charge-entity-to-use) and the
+[cable](#which-plug-entity-to-use). A sensor that only changes on the daily
+refresh (most charging settings: timer type, charging window, AC limit, phases)
+can say something out of date in the middle of a charge.
 
 ## Entity names and your language
 
