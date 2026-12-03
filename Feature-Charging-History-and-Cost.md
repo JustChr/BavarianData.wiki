@@ -131,13 +131,26 @@ Some cars report *charging* while they only heat or cool themselves on the
 cable, for a departure time set in the car: the battery is already full and the
 power goes into the cabin and the battery's temperature. Such a run is still
 recorded as a session, with its energy and cost, and counts in the month's
-totals, since the house paid for it. It is labelled **preconditioning** in the
+totals, since the house paid for it; the month's figures say how much of the
+charged energy was preconditioning. It stays out of the battery-side consumption
+and the real range, though: that energy never came out of the battery
+([efficiency](Feature-Efficiency-and-Range#which-side-of-the-charger)). It is labelled **preconditioning** in the
 card, and its record says `preconditioning_only: true`. A session gets the
 label when the car reported preconditioning as active while it was open and the
 battery level didn't rise. A charge that also heats, with the battery gaining,
 stays a normal charge. When you unplug, a warm-up after a charge becomes part of
 that plug-in's session ([one plug-in, one session](#one-plug-in-one-session)),
 which is then a normal charge with the warm-up as one of its runs.
+
+Some cars never say *charging* for a warm-up at all, for example preconditioning
+started from the app. With a [wallbox meter](Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history) set, BavarianData
+still sees it: while the cable is in at home and no charge is running, it watches
+the meter, and energy the meter counts without a word from the car is recorded
+as a run of its own, labelled **preconditioning** when the battery level didn't
+rise. It has its own times, cost and energy mix, and no charging events go out
+for it, since the car never charged. When you unplug it becomes part of the
+plug-in's session like any other run. With two cars plugged in on the same
+meter, a climb can't be told apart, so nothing is recorded.
 
 ### Restarting while the car is charging
 
@@ -217,7 +230,12 @@ nothing about what went into the car, so such a charge records no mix. The same
 goes for the cost: your tariff is your home price, so a charge elsewhere gets no
 cost from it. Its energy still counts everywhere. If BMW billed the charge
 itself, [importing BMW's history](#importing-past-charges-from-bmw) adds that
-cost. A car that reports no position at all is treated as at home, as before.
+cost. A car that reports no position at all is treated as at home, as before,
+except for a **DC fast charge**: a fast charger is almost never at the house, so
+such a charge reads **Location unknown** and gets no house mix and no home
+tariff; enter what you paid yourself. A charge counts as DC when the car says
+so, when its power peaked above 22 kW, or when it charged faster on average
+than any BMW does on AC (judged only over at least 10 minutes and 5 %).
 A smaller zone drawn at the house, such as a carport or the drive, counts as
 home too: a charge inside your Home zone and within 150 m of its center is
 filed under Home, whatever smaller zone Home Assistant puts the car in. A zone
@@ -437,7 +455,8 @@ toward speed: their energy is only a lower bound.
 zone. Away from your zones, BMW's address and charge point operator name the
 place; the operator is shown only when every charge point BMW matched belongs to
 the same one. A charge with no position at all counts as Home, the same rule the
-tariff follows, and is marked *assumed*. Charges away from home that have neither
+tariff follows, and is marked *assumed*; a DC charge with no position is
+*location unknown* instead. Charges away from home that have neither
 a position nor an address share one **Other places** row, with no speeds, since it
 mixes chargers.
 

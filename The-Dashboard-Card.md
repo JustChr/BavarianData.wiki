@@ -264,7 +264,8 @@ wrong: set **Drivetrain** (above) rather than replacing the tiles.
 
 ## Charging history (`view: charging`)
 
-Each month opens with its figures: what was charged, what it cost (with the
+Each month opens with its figures: what was charged (*of which … preconditioning*
+when the car warmed itself on the cable), what it cost (with the
 price per kWh at home, *at least …* when a charge wasn't priced in full) and how many charges,
 how many of them away. Under them, a bar of where the energy came from (sun,
 house battery, grid, away) and the kWh of each day. Then the month's sessions,
@@ -466,7 +467,9 @@ and its distance with its consumption beside it: green when it took less than
 the month's average, amber when more. Tap one for consumption, recuperation and
 the SoC used, to reclassify it, and (for drives recorded with **Record route**
 on) a small map of the route, drawn as a clean line with a start and end marker;
-nothing leaves your browser to draw it.
+nothing leaves your browser to draw it. On a petrol or diesel car, or a plug-in
+hybrid, a trip shows its fuel instead: the litres used, and l/100 km (or mpg)
+for a trip that used 2 litres or more ([fuel per trip](Feature-Trips#fuel-per-trip)).
 
 Above the list a **month in review** sums the distance (with a vs-last-month
 delta), the business/private/commute split with each type's share of the

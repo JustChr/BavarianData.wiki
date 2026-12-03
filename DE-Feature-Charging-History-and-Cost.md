@@ -148,7 +148,10 @@ Manche Autos melden *lädt*, während sie sich am Kabel nur heizen oder kühlen,
 für eine im Auto eingestellte Abfahrtszeit: Die Batterie ist schon voll, und der
 Strom geht in den Innenraum und die Temperatur der Batterie. So ein Lauf wird
 trotzdem als Ladevorgang aufgezeichnet, mit Energie und Kosten, und zählt in den
-Monatssummen, denn bezahlt hat ihn das Haus. In der Karte ist er als
+Monatssummen, denn bezahlt hat ihn das Haus; die Zahlen des Monats sagen, wie
+viel der geladenen Energie Vorklimatisierung war. Aus dem batterieseitigen
+Verbrauch und der realen Reichweite bleibt er aber draußen: Diese Energie kam nie
+aus dem Akku ([Effizienz](DE-Feature-Efficiency-and-Range#welche-seite-des-ladegeräts)). In der Karte ist er als
 **Vorklimatisierung** markiert, und sein Eintrag sagt `preconditioning_only: true`.
 Ein Ladevorgang bekommt die Markierung, wenn das Auto die Vorklimatisierung als
 aktiv gemeldet hat, während er lief, und der Ladestand nicht gestiegen ist. Eine
@@ -157,6 +160,18 @@ normale Ladung. Beim Abziehen wird eine Vorklimatisierung nach einer Ladung Teil
 des Ladevorgangs dieses Einsteckens
 ([einmal einstecken, ein Ladevorgang](#one-plug-in-one-session)), der dann eine
 normale Ladung ist, mit der Vorklimatisierung als einem seiner Abschnitte.
+
+Manche Autos melden bei einer Vorklimatisierung gar nicht *lädt*, zum Beispiel
+wenn sie in der App gestartet wurde. Mit einem
+[Wallbox-Zähler](DE-Feature-evcc-and-Wallbox-Bridge#inbound-your-wallboxs-meter-for-the-charging-history) sieht BavarianData sie trotzdem: Solange das
+Kabel zu Hause steckt und keine Ladung läuft, beobachtet es den Zähler, und
+Energie, die der Zähler zählt, ohne dass das Auto etwas meldet, wird als eigener
+Abschnitt aufgezeichnet, als **Vorklimatisierung** markiert, wenn der Ladestand
+nicht gestiegen ist. Er hat eigene Zeiten, Kosten und Energieherkunft, und es
+gehen keine Lade-Ereignisse dafür raus, denn das Auto hat nie geladen. Beim
+Abziehen wird er wie jeder andere Abschnitt Teil des Ladevorgangs dieses
+Einsteckens. Stecken zwei Autos am selben Zähler, lässt sich ein Anstieg keinem
+zuordnen, und es wird nichts aufgezeichnet.
 
 ### Neustart während das Auto lädt
 
@@ -249,7 +264,12 @@ Ladung speichert daher keinen Mix. Dasselbe gilt für die Kosten: Dein Tarif ist
 dein Preis zu Hause, also bekommt eine Ladung woanders daraus keine Kosten. Ihre
 Energie zählt trotzdem überall. Hat BMW die Ladung selbst abgerechnet, ergänzt
 [der Import des BMW-Verlaufs](#importing-past-charges-from-bmw) diese Kosten. Ein
-Auto, das gar keine Position meldet, gilt wie bisher als zu Hause. Eine kleinere
+Auto, das gar keine Position meldet, gilt wie bisher als zu Hause, außer bei einer
+**DC-Schnellladung**: Ein Schnelllader steht fast nie am Haus, deshalb heißt so eine
+Ladung **Ort unbekannt** und bekommt weder Energieherkunft des Hauses noch den
+Haustarif; trag selbst ein, was du bezahlt hast. Als DC zählt eine Ladung, wenn das
+Auto es meldet, wenn ihre Leistung über 22 kW lag oder wenn sie im Schnitt schneller
+lud, als ein BMW mit Wechselstrom kann (beurteilt erst ab 10 Minuten und 5 %). Eine kleinere
 Zone direkt am Haus, etwa Carport oder Einfahrt, zählt ebenfalls als zu Hause:
 Eine Ladung innerhalb deiner Zone Home und höchstens 150 m von ihrem Mittelpunkt
 entfernt wird unter Home abgelegt, egal welche kleinere Zone Home Assistant
@@ -498,7 +518,8 @@ Untergrenze.
 zu dieser Zone. Außerhalb deiner Zonen benennen BMWs Adresse und Ladepunktbetreiber
 den Ort; der Betreiber wird nur gezeigt, wenn alle Ladepunkte, die BMW zugeordnet
 hat, zum selben gehören. Eine Ladung ganz ohne Position zählt als Zuhause, nach
-derselben Regel wie der Tarif, und ist als *angenommen* markiert. Ladungen
+derselben Regel wie der Tarif, und ist als *angenommen* markiert; eine DC-Ladung
+ohne Position heißt stattdessen *Ort unbekannt*. Ladungen
 unterwegs ohne Position und ohne Adresse teilen sich eine Zeile **Andere Orte**,
 ohne Geschwindigkeiten, weil sie verschiedene Lader mischt.
 
