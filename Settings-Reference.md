@@ -40,6 +40,10 @@ The menu labels below are exactly as they appear in the UI.
 
 **Configure → Fetch from BMW now**
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-fetch-now.png?v=2026-12-04" alt="The Fetch from BMW now submenu: Discover vehicles, Fetch telematics data, Fetch basic vehicle info, Fetch charging history, Fetch tire diagnosis and Fetch charging settings" width="460" />
+</p>
+
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
 | **Discover vehicles** | action ⚡ | Fetch vehicle mappings and add any car not yet known as a device. See [Services](Services-Reference). |
@@ -50,6 +54,10 @@ The menu labels below are exactly as they appear in the UI.
 | **Fetch charging settings** | action ⚡ | Location-based charging settings. " |
 
 **Configure → Connection**
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-connection.png?v=2026-12-04" alt="The Connection submenu: Re-authorize with BMW, Refresh tokens now, Reset telemetry container and Debug logging" width="460" />
+</p>
 
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
@@ -348,7 +356,7 @@ there is no vehicle question.
 | **Record route** | on/off | Off by default. When on, each new trip stores its GPS track — coordinates along the drive, each stamped with its time (`[lat, lon, t]`, `t` = seconds since start) — so a map can draw and replay the route. It persists raw coordinates, your exact start/end included, as does *Remember charging locations* for charges. Served via `get_trips`; never in the export. |
 | **Phone** / **Phone is in the car** | `device_tracker` / binary sensor | Only on the follow-up screen **Route from a phone**, shown for a car on **End-of-trip reports** with **Record route** on. The phone's positions draw the trip's route; distance and times stay the car's. The in-car sensor turning on marks the trip's start. See [Trips](Feature-Trips#the-route-from-a-phone). |
 | **Second phone** / **Second phone is in the car** | `device_tracker` / binary sensor | The same pair for a second driver, on the same screen. If both phones rode along the first one draws the route; the second one's is used when the first was not in the car. Empty changes nothing. See [Trips](Feature-Trips#the-route-from-a-phone). |
-| **Trip-capture diagnostics** | on/off | Off by default. A troubleshooting aid for improving trip detection: logs the raw substrate (every GPS fix with cadence/latency, the close-timer lifecycle, full segment batches, a per-message descriptor firehose and a per-trip post-mortem) under `[trip.*]` tags, and writes `bavariandata_trip_capture.ndjson` to your config folder. Independent of **Debug logging**. Verbose and contains GPS/VIN — turn it on for a test drive and back off. See [Troubleshooting](Troubleshooting-and-FAQ#capturing-a-drive-for-trip-detection). |
+| **Trip-capture diagnostics** | on/off | Off by default. A troubleshooting aid for improving trip detection: logs the raw substrate (every GPS fix with cadence/latency, the close-timer lifecycle, full segment batches, a per-message descriptor firehose and a per-trip post-mortem) under `[trip.*]` tags, and writes `bavariandata_trip_capture.ndjson` to your config folder. Independent of **Debug logging**. Verbose and contains GPS/VIN — turn it on for a test drive and back off. See [Troubleshooting](Troubleshooting-Getting-Help#capturing-a-drive-for-trip-detection). |
 
 ## Mileage allowance
 

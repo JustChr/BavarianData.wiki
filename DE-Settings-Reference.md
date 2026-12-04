@@ -41,6 +41,10 @@ erscheinen (der Screenshot zeigt die englische).
 
 **Konfigurieren → Jetzt von BMW abrufen**
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-fetch-now-de.png?v=2026-12-04" alt="Das Untermenü Jetzt von BMW abrufen: Fahrzeuge suchen, Telematikdaten abrufen, Fahrzeug-Basisdaten abrufen, Ladehistorie abrufen, Reifendiagnose abrufen und Ladeeinstellungen abrufen" width="460" />
+</p>
+
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |
 | **Fahrzeuge suchen** | Aktion ⚡ | Ruft die Fahrzeugzuordnungen ab und legt noch unbekannte Fahrzeuge als Gerät an. Siehe [Dienste](DE-Services-Reference). |
@@ -51,6 +55,10 @@ erscheinen (der Screenshot zeigt die englische).
 | **Ladeeinstellungen abrufen** | Aktion ⚡ | Standortbasierte Ladeeinstellungen. " |
 
 **Konfigurieren → Verbindung**
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-connection-de.png?v=2026-12-04" alt="Das Untermenü Verbindung: Neu bei BMW autorisieren, Token jetzt erneuern, Telemetrie-Container zurücksetzen und Debug-Protokollierung" width="460" />
+</p>
 
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |
@@ -374,7 +382,7 @@ Mit nur einem Auto gibt es keine Fahrzeugabfrage.
 | **Route aufzeichnen** | an/aus | Standardmäßig aus. Wenn an, speichert jede neue Fahrt ihre GPS-Spur — Koordinaten entlang der Fahrt, jeweils mit Zeitpunkt (`[lat, lon, t]`, `t` = Sekunden seit Start) —, damit eine Karte die Route zeichnen und abspielen kann. Sie speichert rohe Koordinaten dauerhaft, deine genauen Start- und Zielpunkte eingeschlossen, wie *Ladeorte merken* für Ladungen. Über `get_trips` abrufbar; nie im Export. |
 | **Handy** / **Handy ist im Auto** | `device_tracker` / Binärsensor | Nur auf dem Folgebildschirm **Route vom Handy**, der für ein Auto mit **Berichte am Fahrtende** und eingeschalteter **Route aufzeichnen** erscheint. Die Positionen des Handys zeichnen die Route der Fahrt; Strecke und Zeiten bleiben die des Autos. Schaltet der Sensor ein, markiert das den Start der Fahrt. Siehe [Fahrten](DE-Feature-Trips#die-route-vom-handy). |
 | **Zweites Handy** / **Zweites Handy ist im Auto** | `device_tracker` / Binärsensor | Dasselbe Paar für eine zweite Person am Steuer, auf demselben Bildschirm. Waren beide Handys dabei, zeichnet das erste die Route; die des zweiten gilt, wenn das erste nicht im Auto war. Leer ändert nichts. Siehe [Fahrten](DE-Feature-Trips#die-route-vom-handy). |
-| **Fahrt-Diagnoseaufzeichnung** | an/aus | Standardmäßig aus. Eine Fehlersuche-Hilfe zur Verbesserung der Fahrterkennung: protokolliert die rohe Grundlage (jeden GPS-Punkt mit Takt und Verzögerung, den Ablauf des Schließ-Timers, vollständige Segment-Batches, einen Strom aller Deskriptoren pro Nachricht und eine Nachbetrachtung pro Fahrt) unter den Kennungen `[trip.*]` und schreibt `bavariandata_trip_capture.ndjson` in deinen Konfigurationsordner. Unabhängig von der **Debug-Protokollierung**. Sehr ausführlich und enthält GPS/FIN — für eine Testfahrt ein- und danach wieder ausschalten. Siehe [Fehlerbehebung](DE-Troubleshooting-and-FAQ#capturing-a-drive-for-trip-detection). |
+| **Fahrt-Diagnoseaufzeichnung** | an/aus | Standardmäßig aus. Eine Fehlersuche-Hilfe zur Verbesserung der Fahrterkennung: protokolliert die rohe Grundlage (jeden GPS-Punkt mit Takt und Verzögerung, den Ablauf des Schließ-Timers, vollständige Segment-Batches, einen Strom aller Deskriptoren pro Nachricht und eine Nachbetrachtung pro Fahrt) unter den Kennungen `[trip.*]` und schreibt `bavariandata_trip_capture.ndjson` in deinen Konfigurationsordner. Unabhängig von der **Debug-Protokollierung**. Sehr ausführlich und enthält GPS/FIN — für eine Testfahrt ein- und danach wieder ausschalten. Siehe [Fehlerbehebung](DE-Troubleshooting-Getting-Help#capturing-a-drive-for-trip-detection). |
 
 ## Kilometerkontingent
 

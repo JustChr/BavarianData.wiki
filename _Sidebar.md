@@ -36,11 +36,16 @@
 - [Entities & devices](Feature-Entities-and-Devices)
 - [Multiple cars & accounts](Feature-Multiple-Cars-and-Accounts)
 - [API quota](Feature-API-Quota)
+- [Privacy & your data](Privacy-and-Your-Data)
 
 **Reference**
 - [Settings](Settings-Reference)
 - [Services](Services-Reference)
 - [Troubleshooting & FAQ](Troubleshooting-and-FAQ)
+  - [Setup, stream & quota](Troubleshooting-Setup-and-Stream)
+  - [A value looks wrong](Troubleshooting-Values)
+  - [The card](Troubleshooting-The-Card)
+  - [Diagnostics & help](Troubleshooting-Getting-Help)
 - [Deep reference](Reference)
 
 ---
@@ -83,9 +88,14 @@
 - [Entitäten & Geräte](DE-Feature-Entities-and-Devices)
 - [Mehrere Fahrzeuge & Konten](DE-Feature-Multiple-Cars-and-Accounts)
 - [API-Kontingent](DE-Feature-API-Quota)
+- [Datenschutz & deine Daten](DE-Privacy-and-Your-Data)
 
 **Nachschlagen**
 - [Einstellungen](DE-Settings-Reference)
 - [Dienste](DE-Services-Reference)
 - [Fehlerbehebung & FAQ](DE-Troubleshooting-and-FAQ)
+  - [Einrichtung, Stream & Kontingent](DE-Troubleshooting-Setup-and-Stream)
+  - [Ein Wert stimmt nicht](DE-Troubleshooting-Values)
+  - [Die Karte](DE-Troubleshooting-The-Card)
+  - [Diagnose & Hilfe](DE-Troubleshooting-Getting-Help)
 - [Technische Referenz](DE-Reference)
