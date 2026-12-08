@@ -259,7 +259,7 @@ nur den lokalen Speicher. Siehe
 ### `export_history`
 
 `vin`, `month` (`YYYY-MM`), `type` (`charging` · `trips` · `both`), `format`
-(`csv` · `html`), `language` (`en` · `de` · `fr` · `it` · `es` · `nl` · `pl` · `pt` · `cs` · `sv`, nur HTML-Bericht). Liefert den
+(`csv` · `html`), `language` (`en` · `de` · `fr` · `it` · `es` · `nl` · `pl` · `pt` · `cs` · `sv` · `hu`, nur HTML-Bericht). Liefert den
 Dateiinhalt als Antwortdaten; auf die Festplatte wird nichts geschrieben. Siehe
 [Export](DE-Feature-Export).
 
@@ -352,6 +352,8 @@ dem Ein-Klick-Lesezeichen steht unter
 
 ### `fetch_charging_history`
 
-`vin`, `from` (Standard: vor 30 Tagen), `to` (Standard: jetzt). Importiert BMWs
+`vin`, `from` (Standard: 30 Tage vor `to`), `to` (Standard: jetzt). Importiert BMWs
 Ladevorgänge in den lokalen Verlauf; überlappende live aufgezeichnete Ladevorgänge
-werden an Ort und Stelle um BMWs gemessene Netzenergie ergänzt.
+werden an Ort und Stelle um BMWs gemessene Netzenergie ergänzt. Ein unlesbares
+Datum oder ein `from` nach `to` wird abgelehnt, bevor BMW gefragt wird, und
+verbraucht keine Anfrage.
