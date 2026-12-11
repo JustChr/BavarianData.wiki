@@ -24,10 +24,10 @@ erscheinen (der Screenshot zeigt die englische).
 | Menüeintrag | Art | Was er tut |
 | --- | --- | --- |
 | **Gestreamte Daten auswählen** | Einrichtung | Öffnet die [Auswahl der Datengruppen](DE-Getting-Started-4-Choose-Data) erneut und schaltet die Felder dann mit dem Ein-Klick-Lesezeichen **Activate BMW data** ein (derselbe Aktivator wie bei der geführten Einrichtung). Nur hinzufügend — fügt die gewählten Datengruppen dem laufenden Stream hinzu, entfernt aber nie bereits gestreamte Felder. |
-| **Dein Auto** | Einstellungen ⚡ | Woher das Bild des Autos kommt (BMW CarData oder BMWs Online-Konfigurator) und was BMW über das Auto nicht sendet: Akkugröße im Neuzustand und Tankgröße — unten. |
+| **Dein Auto** | Einstellungen ⚡ | Woher das Bild des Autos kommt (BMW CarData oder BMWs Online-Konfigurator) und die Größen des Autos: Akkugröße im Neuzustand und Tankgröße — unten. |
 | **Ladekosten & Verlauf** | Einstellungen | Preisquelle, Aufbewahrung, Statistiken — unten. |
 | **Solar & Energiequellen** | Einstellungen | Woher die Energie jeder Ladung kam: PV, Hausspeicher, Netz — unten. |
-| **Live-Daten teilen** | Menü | Den Live-Zustand des Autos weitergeben: **MQTT-Brücke (evcc & mehr)** für eine Ladesteuerung oder andere Apps, **ABRP (A Better Routeplanner)** für die Routenplanung — beides unten. |
+| **Live-Daten teilen** | Menü | Den Live-Zustand des Autos weitergeben: **MQTT-Brücke (evcc & mehr)** für eine Ladesteuerung oder andere Apps, **ABRP (A Better Routeplanner)** für die Routenplanung, **Spritmonitor (Ladelog)**, um jeden Ladevorgang bei deinem Fahrzeug auf Spritmonitor.de einzutragen — alles unten. |
 | **Fahrten** | Einstellungen | Heimzone, Arbeitszone, Standard-Typ, Toleranz für Zwischenstopps, Adressauflösung und Routenaufzeichnung — unten. |
 | **Kilometerkontingent** | Einstellungen | Ein Leasing oder eine jährliche Kilometergrenze pro Auto — unten. |
 | **Einheiten** | Einstellungen | Kilometer oder Meilen, Einheiten für Kraftstoff, Temperatur und Reifendruck, für Karte, Bildschirme und Sensoren — unten. |
@@ -36,7 +36,7 @@ erscheinen (der Screenshot zeigt die englische).
 | **Verbindung** | Menü | Die Verbindung zu BMW am Laufen halten, dazu die Debug-Protokollierung — die Tabelle danach. |
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-share-live-data-de.png" alt="Das Untermenü Live-Daten teilen: MQTT-Brücke (evcc & mehr) und ABRP (A Better Routeplanner)" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-share-live-data-de.png?v=2026-12-08" alt="Das Untermenü Live-Daten teilen: MQTT-Brücke (evcc & mehr), ABRP (A Better Routeplanner) und Spritmonitor (Ladelog)" width="460" />
 </p>
 
 **Konfigurieren → Jetzt von BMW abrufen**
@@ -137,12 +137,12 @@ Gibt es für ein Auto kein Konfigurator-Bild, zeigt die Karte das offizielle.
 
 <a id="car-details"></a>
 
-Bildschirm: **Konfigurieren → Dein Auto → Fahrzeugdaten**. Was BMW über ein Auto
-nicht sendet, zum Selbst-Eintragen. Es zeigt nur, was für das Auto gilt (bei
-mehreren Autos wählst du zuerst das Auto); ein Auto, das alles sendet, bekommt
-stattdessen einen Hinweis. Jedes Auto behält seine eigenen Daten, auch bei einem
-Konto mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass
-ein Feld leer, wenn du den Wert nicht kennst.
+Bildschirm: **Konfigurieren → Dein Auto → Fahrzeugdaten**. Die Größen des Autos,
+um eine zu korrigieren, die nicht zu deinem Auto passt, oder eine einzutragen, die
+BMW nicht sendet. Es zeigt nur, was für das Auto gilt (bei mehreren Autos wählst
+du zuerst das Auto). Jedes Auto behält seine eigenen Daten, auch bei einem Konto
+mit nur einem Auto, ein später hinzukommendes Auto beginnt also leer. Lass ein
+Feld leer, wenn du den Wert nicht kennst.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details-de.png?v=2026-11-29" alt="Fahrzeugdaten für einen 530e: Akkugröße im Neuzustand in kWh und Tankgröße in Litern, beide leer, und ein OK-Knopf" width="460" />
@@ -150,7 +150,7 @@ ein Feld leer, wenn du den Wert nicht kennst.
 
 | Option | Werte | Bedeutung |
 | --- | --- | --- |
-| **Akkugröße im Neuzustand** | kWh | Nur für ein Auto mit Akku, das als Größe im Neuzustand 0 oder nichts sendet (BMWs `batterySizeMax`). Die [Akkugesundheit](DE-Feature-Battery-Health) vergleicht die gelernte Kapazität mit dieser Größe. Sendet das Auto seine eigene, gilt diese, und das Feld verschwindet. |
+| **Akkugröße im Neuzustand** | kWh | Für ein Auto mit Akku. Die [Akkugesundheit](DE-Feature-Battery-Health) vergleicht die gelernte Kapazität mit dieser Größe. Vorausgefüllt mit der Größe, die das Auto sendet (BMWs `batterySizeMax`), falls es eine sendet. Manche Autos senden einen Wert, der nicht ihre nutzbare Größe ist — ein i3s 120Ah sendet 36,7 kWh, BMW gibt 37,9 an —, dann trag die nutzbare Größe aus dem Datenblatt ein. Deine Größe wird nur gespeichert, wenn sie von der des Autos abweicht; leere das Feld, um zu der des Autos zurückzukehren. |
 | **Tankgröße** | Liter | Für ein Auto mit Motor. BMW sendet die Liter im Tank bei manchen Autos nur ab und zu (ein 530e nur mit seinem Teleservice-Anruf), den Füllstand in % dagegen mit jeder Fahrt. Solange BMWs Liter veraltet sind, steht der Füllstand mal dieser Größe für sie, damit die [Kraftstoff-Ansicht](DE-The-Dashboard-Card#fuel-view-fuel) Tankvorgänge weiter in Litern findet und den Verbrauch dazwischen zeigt. |
 
 ## Automatische Aktualisierung
@@ -262,7 +262,9 @@ und **Dieses Auto für evcc veröffentlichen** und **Ganzen Stream dieses Autos
 teilen** gelten je Auto, sodass ein Auto, das woanders lädt, samt FIN vom Broker
 fernbleiben kann. Schaltest du ein Auto aus, werden seine Topics entfernt.
 **Position weglassen**, **Topic-Prefix** und **Mit Retain veröffentlichen** gelten
-für alle Autos, im eingeklappten Abschnitt **Alle Fahrzeuge**.
+für alle Autos, im eingeklappten Abschnitt **Alle Fahrzeuge**. Beide Schalter
+gehören zum Auto, auch mit nur einem Auto im Konto: Ein später hinzugekommenes
+Auto startet mit beiden aus.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-evcc-bridge-second-car.png?v=2026-11-03" alt="MQTT-Brücke für ein zweites Auto: oben seine eigenen Schalter für evcc und den Stream, darunter Position weglassen, Topic-Prefix und Retain gemeinsam im geöffneten Abschnitt Alle Fahrzeuge" width="460" />
@@ -331,6 +333,54 @@ daher bekommt ABRP beides nicht.
 
 **Mehrere Fahrzeuge im Konto?** Der Bildschirm fragt zuerst nach dem Fahrzeug;
 jedes Auto hat seinen eigenen Schalter und Token.
+
+## Spritmonitor (Ladelog)
+
+<a id="spritmonitor-charging-log"></a>
+
+Bildschirm: **Konfigurieren → Live-Daten teilen → Spritmonitor (Ladelog)**. Was
+ein Eintrag enthält und häufige Fragen stehen unter
+[Spritmonitor](DE-Feature-Spritmonitor).
+
+Trägt jeden Ladevorgang des Autos bei deinem Fahrzeug auf
+[Spritmonitor.de](https://www.spritmonitor.de) ein, ein Eintrag je
+Einstecken, sobald das Kabel ab ist. Es nutzt die Ladevorgänge, die
+BavarianData aufzeichnet, verbraucht also kein [API-Kontingent](DE-Feature-API-Quota),
+und ein kostenloses Spritmonitor-Konto genügt.
+
+**Bevor du anfängst:** Das Auto muss in Spritmonitor mit einem Strom-Tank
+angelegt sein. Öffne auf spritmonitor.de **Passwort ändern → API Zugriffstokens**
+und drücke **Neuen Token erzeugen**. Noch kein
+Spritmonitor-Konto oder Auto: siehe [Einrichten](DE-Feature-Spritmonitor#einrichten).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-spritmonitor-de.png?v=2026-12-08" alt="Einstellungen Spritmonitor (Ladelog): Ladevorgänge in Spritmonitor eintragen ausgeschaltet, API-Token leer" width="460" />
+</p>
+
+| Option | Werte | Bedeutung |
+| --- | --- | --- |
+| **Ladevorgänge in Spritmonitor eintragen** | an/aus | Standard **aus**. Einschalten fragt Spritmonitor nach deinen Fahrzeugen (und prüft damit den Token) und führt zur nächsten Seite; einen abgelehnten Token meldet der Bildschirm. Gesendet werden nur Ladevorgänge, die nach dem Einschalten enden. Ausschalten hört einfach auf; erneutes Einschalten fängt neu an. |
+| **API-Token** | Text | Der Token aus Spritmonitors **API Zugriffstokens**. Gehört nur zu diesem Auto: Ein später hinzugefügtes Auto übernimmt ihn nicht. |
+| **Spritmonitor-Fahrzeug** | Liste (zweite Seite) | Welches deiner Spritmonitor-Fahrzeuge die Ladevorgänge bekommt, nach seinem Strom-Tank. Aufgeführt sind nur Fahrzeuge mit einem solchen. Ein späterer Wechsel fängt neu an, wie das Einschalten. |
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-spritmonitor-target-de.png?v=2026-12-08" alt="Die zweite Seite, Spritmonitor-Fahrzeug: eine Auswahl der Fahrzeuge des Kontos mit Strom-Tank, hier BMW i4 (M BD 4711)" width="460" />
+</p>
+
+**Was gesendet wird:** das Datum, an dem der Ladevorgang endete, der
+Kilometerstand, die Energie (der Wert des Wallbox-Zählers oder von BMW, wenn es
+einen gibt, als von der Wallbox gemessen markiert, sonst der Wert am Akku, als
+vom Fahrzeug gemessen markiert), der Ladestand am Ende, AC oder DC, Ladeleistung
+und -dauer sowie die Kosten, wenn der Ladevorgang welche hat. Ein Vorgang, bei
+dem sich das Auto nur temperiert hat, wird nicht gesendet; einer, der nur
+teilweise gesehen wurde, geht ohne Ladestand hinein und bekommt so keinen
+eigenen Verbrauch. Jeder Ladevorgang wird einmal gesendet und danach nie
+geändert. Trage bei einem Elektroauto die Akkukapazität in Spritmonitor ein:
+Ohne sie nimmt Spritmonitor keinen Ladestand an, und die Ladevorgänge gehen
+ohne hinein.
+
+**Mehrere Fahrzeuge im Konto?** Der Bildschirm fragt zuerst nach dem Fahrzeug;
+jedes Auto hat seinen eigenen Schalter, Token und Spritmonitor-Fahrzeug.
 
 ## Fahrten
 

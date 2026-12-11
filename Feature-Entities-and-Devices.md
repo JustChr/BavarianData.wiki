@@ -54,7 +54,7 @@ integration's own translations (so they are named in your language too).
 | **Charged Energy (Session)** | Resets at the start of each charging session. |
 | **Charging Energy (This Month)** | Monthly charged-energy total. |
 | **Charging Cost (This Month)** | Monthly cost — only once a price source is set. |
-| **Charging Cost (Last Session)** | Cost of the most recent session — only with a price source. |
+| **Charging Cost (Last Session)** | Cost of the most recent session — only with a price source. Remove the price source and the cost sensors go with it. |
 | **Charging Cost per 100 km** | Needs the odometer and two sessions to measure a distance. Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |
 | **Battery Health** | Learned usable capacity (kWh), with vs-new %, sample count and a capacity-vs-mileage trend. |
 | **Real Range** | How far the car really goes from its current charge (km), from measured consumption and usable capacity — with the car's own prediction and the difference as attributes. Reads `unknown` until your charging history can support a figure; the `status` attribute says why ([details](Feature-Efficiency-and-Range#the-real-range-sensor)). Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |
@@ -65,7 +65,7 @@ integration's own translations (so they are named in your language too).
 | **Tire Front Left / Front Right / Rear Left / Rear Right** | Per-wheel wear traffic light (`green`/`yellow`/`red`/`grey`), with the mileage until a change is due, defect status, season, dimension, tread pattern and fitting date as attributes. |
 | **API Quota Remaining** | Diagnostic: requests left today, of 50; BMW resets the count at 00:00 UTC. |
 | **State-of-charge estimate / rate** | Extrapolated SoC helpers (need the Electric vehicle cluster) — see [which state-of-charge entity to use](#which-state-of-charge-entity-to-use). |
-| **Predicted time to charge target** | Minutes until a **home** charge reaches the car's target, worked out from the [wallbox meter](Feature-evcc-and-Wallbox-Bridge#time-to-the-charge-target). `0` when not charging; unknown away from home, in a charge's first minutes or while a solar charge is paused. Only with a wallbox meter bound. |
+| **Predicted time to charge target** | Minutes until a **home** charge reaches the car's target, worked out from the [wallbox meter](Feature-evcc-and-Wallbox-Bridge#time-to-the-charge-target). `0` when not charging; unknown away from home, in a charge's first minutes, while a solar charge is paused or while the car heats or cools itself on the cable. Only with a wallbox meter bound. |
 | **Stream Connection Status** | Diagnostic: MQTT connection state. |
 | **Last Message Received** | Diagnostic: timestamp of the last stream payload. |
 | **Last Vehicle Report** | Diagnostic, **disabled by default**: when the car last reported its odometer, by the car's own clock. Differs from *Last Message Received* when a car parked without reception reports late. |

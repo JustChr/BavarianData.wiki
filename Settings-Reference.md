@@ -23,10 +23,10 @@ The menu labels below are exactly as they appear in the UI.
 | Menu entry | Kind | What it does |
 | --- | --- | --- |
 | **Choose streamed data** | setup | Re-open the [cluster picker](Getting-Started-4-Choose-Data), then activate the fields with the one-click **Activate BMW data** bookmarklet (same activator as guided setup). Additive — it adds the chosen clusters to the live stream but never removes fields you already stream. |
-| **Your car** | settings ⚡ | Where the car's picture comes from (BMW CarData, or BMW's online configurator), and what BMW doesn't send about the car: its battery size when new and its tank size — below. |
+| **Your car** | settings ⚡ | Where the car's picture comes from (BMW CarData, or BMW's online configurator), and the car's sizes: its battery size when new and its tank size — below. |
 | **Charging costs & history** | settings | Price source, retention, statistics — below. |
 | **Solar & energy sources** | settings | Where each charge's energy came from: PV, house battery, grid — below. |
-| **Share live data** | menu | Send the car's live state elsewhere: **MQTT bridge (evcc & more)** for a charge controller or other apps, **ABRP (A Better Routeplanner)** for route planning — both below. |
+| **Share live data** | menu | Send the car's live state elsewhere: **MQTT bridge (evcc & more)** for a charge controller or other apps, **ABRP (A Better Routeplanner)** for route planning, **Spritmonitor (charging log)** to add every charge to your vehicle on Spritmonitor.de — all below. |
 | **Trips** | settings | Home zone, work zone, default type, commute stop tolerance, address resolution and route recording — below. |
 | **Mileage allowance** | settings | A lease or a yearly mileage limit for each car — below. |
 | **Units** | settings | Kilometers or miles, fuel, temperature and tire pressure units, for the card, the screens and the sensors — below. |
@@ -35,7 +35,7 @@ The menu labels below are exactly as they appear in the UI.
 | **Connection** | menu | Keep the link to BMW working, and debug logging — the table after it. |
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-share-live-data.png" alt="The Share live data submenu: MQTT bridge (evcc & more) and ABRP (A Better Routeplanner)" width="460" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-share-live-data.png?v=2026-12-08" alt="The Share live data submenu: MQTT bridge (evcc & more), ABRP (A Better Routeplanner) and Spritmonitor (charging log)" width="460" />
 </p>
 
 **Configure → Fetch from BMW now**
@@ -127,11 +127,11 @@ no configurator picture for a car, the card falls back to the official one.
 
 ### Car details
 
-Screen: **Configure → Your car → Car details**. What BMW doesn't send about a car,
-for you to fill in. It shows only what applies to the car (with several cars,
-pick the car first); a car that sends everything gets a note instead. Each car
-keeps its own details, even on an account with one car, so a car added later
-starts empty. Leave a field empty if you don't know the figure.
+Screen: **Configure → Your car → Car details**. The car's sizes, to correct one
+that doesn't match your car or fill in one BMW doesn't send. It shows only what
+applies to the car (with several cars, pick the car first). Each car keeps its own
+details, even on an account with one car, so a car added later starts empty.
+Leave a field empty if you don't know the figure.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-car-details.png?v=2026-11-29" alt="Car details for a 530e: Battery size when new in kWh and Tank size in liters, both empty, and a Submit button" width="460" />
@@ -139,7 +139,7 @@ starts empty. Leave a field empty if you don't know the figure.
 
 | Option | Values | Meaning |
 | --- | --- | --- |
-| **Battery size when new** | kWh | Only for a car with a battery that sends 0 or nothing as its size when new (BMW's `batterySizeMax`). [Battery health](Feature-Battery-Health) compares the capacity it learns with this size. Once the car sends its own size, that one is used and the field is gone. |
+| **Battery size when new** | kWh | For a car with a battery. [Battery health](Feature-Battery-Health) compares the capacity it learns with this size. Filled in with the size the car sends (BMW's `batterySizeMax`), if it sends one. Some cars send a figure that isn't their usable size — an i3s 120Ah sends 36.7 kWh where BMW publishes 37.9 — so change it to the usable size from your car's data sheet. Your size is kept only if it differs from the car's; empty the field to go back to the car's. |
 | **Tank size** | liters | For a car with an engine. BMW sends the liters in the tank on some cars only now and then (a 530e only with its Teleservice call), while the fuel level in % comes with every drive. While BMW's liters are out of date, the fill level times this size stands in for them, so the [Fuel view](The-Dashboard-Card#fuel-view-fuel) still finds refuels in liters and shows the consumption between them. |
 
 ## Automatic data refresh
@@ -245,7 +245,8 @@ topic table and the troubleshooting.
 so a car charged elsewhere can stay off the broker, VIN included. Switching one
 car off removes that car's topics. **Leave out the position**, **Topic prefix**
 and **Publish retained** apply to every car, in the collapsed **All vehicles**
-section.
+section. Both switches are the car's own even with one car on the account: a
+car added later starts with both off.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-evcc-bridge-second-car.png?v=2026-11-03" alt="MQTT bridge for a second car: its own evcc and stream switches on top, leave out the position, topic prefix and retained shared in the opened All vehicles section" width="460" />
@@ -310,6 +311,50 @@ temperature, so ABRP doesn't get those.
 
 **Several cars on the account?** The screen first asks which vehicle; each car
 has its own switch and token.
+
+## Spritmonitor (charging log)
+
+Screen: **Configure → Share live data → Spritmonitor (charging log)**. What an
+entry holds and the questions people ask are on
+[Spritmonitor](Feature-Spritmonitor).
+
+Adds each of the car's charges to your vehicle on
+[Spritmonitor.de](https://www.spritmonitor.de), one entry per plug-in, once the
+cable is out. It uses the charges
+BavarianData records, so it costs no [API quota](Feature-API-Quota), and a free
+Spritmonitor account is enough.
+
+**Before you start:** the car must exist in Spritmonitor with an electricity
+tank. On spritmonitor.de, open **Change password → API Access Tokens** and press
+**Create new token**. No Spritmonitor account or car yet: see
+[Set it up](Feature-Spritmonitor#set-it-up).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-spritmonitor.png?v=2026-12-08" alt="Spritmonitor (charging log) settings: Log charges in Spritmonitor switched off, API token empty" width="460" />
+</p>
+
+| Option | Values | Meaning |
+| --- | --- | --- |
+| **Log charges in Spritmonitor** | on/off | Default **off**. Switching on asks Spritmonitor for your vehicles (which checks the token too) and leads to the next screen; a token Spritmonitor refuses is said on the screen. Only charges that end after switching on are sent. Switching off simply stops; switching on again starts afresh. |
+| **API token** | text | The token from Spritmonitor's **API Access Tokens**. Belongs to this car only: a car added later doesn't inherit it. |
+| **Spritmonitor vehicle** | list (second screen) | Which of your Spritmonitor vehicles gets the charges, by its electricity tank. Only vehicles with one are listed. Picking another one later starts afresh, like switching on. |
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-spritmonitor-target.png?v=2026-12-08" alt="The second screen, Spritmonitor vehicle: a dropdown of the account's vehicles with an electricity tank, here BMW i4 (M BD 4711)" width="460" />
+</p>
+
+**What is sent:** the date the charge ended, the odometer, the energy (the
+wallbox meter's or BMW's figure when there is one, marked as measured by the
+wallbox, otherwise the battery-side figure, marked as measured by the vehicle),
+the charge level at the end, AC or DC, the charging power and duration, and the
+cost when the charge has one. A charge that was only the car warming itself up
+is not sent; one seen only in part goes without its charge level, so it gets no
+consumption of its own. Each charge is sent once and never changed afterwards.
+For an electric car, set its battery capacity in Spritmonitor: without it,
+Spritmonitor takes no charge level, and charges go without one.
+
+**Several cars on the account?** The screen first asks which vehicle; each car
+has its own switch, token and Spritmonitor vehicle.
 
 ## Trips
 

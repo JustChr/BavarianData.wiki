@@ -26,18 +26,28 @@ wo der Ladestand zählt.
   i5 des Maintainers sagte das eine 11-kW-Ladung von 8 auf 80 % auf 0,8 Punkte
   genau voraus.
   [Die Details](DE-Feature-evcc-and-Wallbox-Bridge#it-also-drives-the-state-of-charge-estimate).
-- **Jede echte Meldung gewinnt.** Sendet BMW einen neuen Prozentwert, übernimmt
-  die Schätzung ihn, sie kann also nie lange abdriften. Eine Meldung, die BMW
-  nach einem Neuverbinden mit ihrer alten Zeit noch einmal schickt, ist nicht
-  neu und ändert nichts.
+- **Jede neue Meldung, zu der die Schätzung nicht passt, gewinnt.** BMW meldet
+  ganze Prozent, abgerundet: Eine 65 heißt 65,0 bis 65,99. Eine Schätzung darin
+  passt dazu und zählt weiter. Liegt sie außerhalb, rückt sie einen Viertelpunkt
+  hinein, von der Seite, von der sie kam (65,75, wenn sie höher lag, 65,25, wenn
+  niedriger), und nie über das Ladeziel hinaus. Auf dem i5 des Entwicklers sagte
+  das BMWs nächste Meldung am besten voraus. So kann die Schätzung nie lange
+  abdriften.
+- **Eine Wiederholung sagt nichts Neues.** BMW schickt denselben Prozentwert oft
+  noch einmal, manchmal lange nachdem er nicht mehr stimmt. Eine Wiederholung des
+  schon gemeldeten Werts, oder eine Meldung, die nach einem Neuverbinden mit ihrer
+  alten Zeit noch einmal kommt, ändert nichts.
+- **Vorklimatisieren zählt nicht.** Solange das Auto meldet, dass es sich am Kabel
+  heizt oder kühlt, wärmt die Energie Innenraum oder Batterie, statt sie zu laden;
+  die Schätzung hält an, bis es fertig ist (höchstens 45 Minuten).
 
 ## Wo du sie siehst
 
 | Entität | Was sie ist |
 | --- | --- |
 | **Ladezustand (integrationsseitig vorhergesagt)** | Die Schätzung. Der Ring der Karte, die [evcc- und MQTT-Brücke](DE-Feature-evcc-and-Wallbox-Bridge), [ABRP](DE-Feature-ABRP), [intelligentes Laden](DE-Feature-Smart-Charging) und [Assist](DE-Feature-Assist-and-AI) nutzen alle diese. |
-| **Vorhergesagte Ladegeschwindigkeit** | Wie schnell die Schätzung steigt, in % pro Stunde. |
-| **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ziel erreicht, aus dem Wallbox-Zähler. Unterwegs zeigt die Karte stattdessen BMWs eigenen Wert. |
+| **Vorhergesagte Ladegeschwindigkeit** | Wie schnell die Schätzung steigt, in % pro Stunde. Unbekannt, während das Auto am Kabel heizt oder kühlt. |
+| **Vorhergesagte Zeit bis zum Ladeziel** | Minuten, bis eine Ladung **zu Hause** das Ziel erreicht, aus der Rate des Wallbox-Zählers über die letzten fünf Minuten. Springt die Ladeleistung (von einer Phase auf drei, ein neuer Wallbox-Strom), folgt sie innerhalb von etwa einer Minute. Während das Auto am Kabel heizt oder kühlt, ist sie unbekannt und kommt etwa fünf Minuten danach zurück. Unterwegs oder solange sie unbekannt ist, zeigt die Karte stattdessen BMWs eigenen Wert. |
 | **Battery HV State Of Charge** | BMWs gemessener Wert, wie gestreamt. Er bleibt stehen, solange BMW schweigt. |
 
 Nimm die Schätzung für Automationen wie „Benachrichtige mich bei 80 %“ oder

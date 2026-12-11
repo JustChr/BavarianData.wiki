@@ -28,6 +28,7 @@ on BMW's portal page and hands its result to your Home Assistant, nothing else.
 | [Weather along the route](Feature-Trips#weather-along-the-route-opt-in) | Open-Meteo | After each trip, its waypoints rounded to about 1 km, with their times. Once a day, each parked car's position, rounded the same way, for the day's low and high. | Off |
 | [Picture source: BMW's configurator](Settings-Reference#your-car) | BMW's public online configurator | The car's model code, paint, factory options and market country, as BMW's basic data lists them. **No VIN**, no position. | Off (BMW CarData's own picture) |
 | [ABRP](Feature-ABRP) | Iternio (A Better Routeplanner) | Per car: charge level, charging, parked or driving, range, odometer, speed. The **position** only with its own switch. | Off; position off |
+| [Spritmonitor](Feature-Spritmonitor) | Spritmonitor.de (your own vehicle there) | Per car, once per charge after the cable is out: date, odometer, energy, charge level at the end, AC or DC, charging power and duration, cost. **No position**, address or energy mix. | Off |
 | [MQTT bridge](Feature-evcc-and-Wallbox-Bridge) | **Your own** MQTT broker | The state of charge for evcc; with *Share this car's whole stream*, every field the car streams. The position stays out unless you turn off *Leave out the position*. Who reads your broker is up to you. | Off; position left out |
 | [Assist & AI](Feature-Assist-and-AI) | The conversation agent you set up (which may be a cloud service) | Short answers about charge, range, charging, driving and mileage. **Never** the VIN, coordinates, trip ids or charging curves. | Only if you tick the BavarianData API in your agent |
 
@@ -44,6 +45,10 @@ Stored in Home Assistant's own `.storage` folder, on your machine:
   (off by default); turning it off again deletes them.
 - **Weather** keeps temperatures and rain, no coordinates; the waypoints are
   dropped once Open-Meteo has answered.
+- **Spritmonitor**, when switched on, keeps a list of the charges already sent
+  (so none goes twice) and the Spritmonitor token in the integration's
+  settings. Removing a car drops its list; deleting the integration deletes
+  it all. The entries in your Spritmonitor logbook are yours and stay there.
 
 Home Assistant itself also keeps a history of every entity, the car's position
 on the [device tracker](Feature-Entities-and-Devices#device-tracker) included.
