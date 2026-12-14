@@ -28,7 +28,8 @@ Karte *verfügbar*; wohin sie kommt, bestimmst du:
 Die Karte hat mehrere **Ansichten**. Standard ist die Übersicht; mit `view:` oder
 `cluster:` wählst du eine andere. Nutze **eine Karte pro Ansicht** und stelle
 mehrere Karten nebeneinander, oder lass die Übersicht die anderen als Bereiche in
-derselben Karte öffnen ([der Hub](#the-hub-hub-true)). Kleine Größen für den
+derselben Karte öffnen ([der Hub](#the-hub-hub-true)), oder leg alle hinter
+einen Umschalter ([alle Ansichten](#all-views-view-all)). Kleine Größen für den
 ersten Bildschirm eines Dashboards stehen [weiter unten](#small-cards-and-the-garage-view-glance-view-row-view-garage).
 
 > Erscheint die Karte nach einem Update nicht, **lade den Browser hart neu**.
@@ -38,6 +39,7 @@ ersten Bildschirm eines Dashboards stehen [weiter unten](#small-cards-and-the-ga
 
 - [Übersicht](#overview)
 - [Der Hub](#the-hub-hub-true)
+- [Alle Ansichten](#all-views-view-all)
 - [Kleine Karten und die Garage](#small-cards-and-the-garage-view-glance-view-row-view-garage)
 - [Ladeverlauf](#charging-history-view-charging)
 - [Batteriezustand](#battery-health-view-health)
@@ -79,7 +81,9 @@ offene Tür nie hinter *fertig um* verschwindet; bloß entriegelt nicht, denn vi
 Autos laden entriegelt in der Garage. Tippe die Zeile an für die Entität
 dahinter, etwa die Minuten bis zum Ende einer Ladung.
 
-**Der Balken** ist der Ladestand, das Ziel als Strich. Beim Laden ist er blau,
+**Der Balken** ist der Ladestand, das Ziel als Strich. Ein Auto, das sein Ziel
+nicht meldet, bekommt keinen Strich: sein minimaler Ladestand ist eine andere
+Einstellung, und die Karte zeigt ihn nie als Ziel. Beim Laden ist er blau,
 und was diese Ladung hinzugefügt hat, ist gestreift (*+21 % seit 04:06*); auf
 einer Fahrt zeigt er blass, was die Fahrt verbraucht hat (*−6 % diese Fahrt*).
 Sonst ist er grün, ab 40 % gelb, ab 15 % rot und sagt, ob das Kabel steckt.
@@ -493,8 +497,9 @@ ein, dann steht der Prozentwert für die Liter, wann immer BMWs eigene veraltet 
 
 Das Protokoll beginnt mit dem Tag des Updates, der erste Wert braucht also zwei
 Tankvorgänge. Es verbraucht **kein API-Kontingent**
-([Dienst](DE-Services-Reference#get_fuel_history)). Der Verbrauch steht immer in
-l/100 km, Strecken folgen der Einheit des Kilometerzählers.
+([Dienst](DE-Services-Reference#get_fuel_history)). Der Verbrauch steht in l/100 km,
+km/l oder mpg, wie es [Konfigurieren → Einheiten](DE-Settings-Reference#einheiten) sagt;
+Strecken folgen der Einheit des Kilometerzählers.
 
 ---
 
@@ -512,7 +517,7 @@ anders einstufen und — bei Fahrten, die mit **Route aufzeichnen** gespeichert
 wurden — eine kleine Karte der Route sehen (als saubere Linie mit Start- und
 Zielmarkierung; zum Zeichnen verlässt nichts deinen Browser). Bei einem Benziner
 oder Diesel oder einem Plug-in-Hybrid zeigt eine Fahrt stattdessen ihren
-Kraftstoff: die verbrauchten Liter und l/100 km (oder mpg) bei einer Fahrt, die
+Kraftstoff: die verbrauchten Liter und l/100 km (oder km/l oder mpg) bei einer Fahrt, die
 2 Liter oder mehr verbraucht hat ([Kraftstoff pro Fahrt](DE-Feature-Trips#fuel-per-trip)).
 
 Über der Liste fasst eine **Monatsübersicht** die Strecke (mit Differenz zum
@@ -882,6 +887,45 @@ gezeichnet wie seine eigene `view:`-Karte, mit einem Pfeil oben zurück zur
 
 ---
 
+## Alle Ansichten (`view: all`)
+
+<a id="all-views-view-all"></a>
+
+Eine Karte für alle Ansichten: oben listet ein Umschalter die Ansichten, und die
+gewählte erscheint darunter genau so, wie ihre eigene `view:`-Karte sie zeigen
+würde. Wähle im visuellen Editor **Alle Ansichten, mit Umschalter**, oder:
+
+```yaml
+type: custom:bavariandata-card
+view: all
+```
+
+Ohne Liste bietet der Umschalter die üblichen Ansichten des Autos: Übersicht,
+Ladeverlauf, Fahrten, Fahrtenkarte, Effizienz & Reichweite, Batteriezustand,
+Kilometer und Auto. Ein Benziner oder Diesel bekommt Kraftstoff statt Ladeverlauf,
+Effizienz und Batteriezustand, ein Plug-in-Hybrid Kraftstoff nach dem Ladeverlauf.
+Mit **Ansichten im Umschalter** wählst und ordnest du deine eigenen, jede der
+großen Ansichten und die Datengruppen:
+
+```yaml
+type: custom:bavariandata-card
+view: all
+views: [overview, trips, map, tire, car]
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-all.png" alt="Die Karte mit view: all: oben ein Umschalter mit Overview, darunter die Übersicht des i5, Ready to go bei 80 % (Screenshot englisch)" width="300" />
+</p>
+
+Jeder Browser merkt sich die zuletzt gewählte Ansicht, so kommen Wandtablet und
+Handy nach dem Neuladen jeweils zu ihrer zurück. Die kleinen Größen (Kleine
+Kachel, Eine Zeile, Garage) gibt es hier nicht: Sie sind für einen kleinen Platz
+im Dashboard geschnitten, und eine Karte kann ihren Platz nicht ändern, wenn die
+Ansicht wechselt. Weitere Optionen der Karte, etwa `device` oder `page_size`,
+gelten für jede Ansicht, die sie zeigt.
+
+---
+
 ## Kleine Karten und die Garage (`view: glance`, `view: row`, `view: garage`)
 
 <a id="small-cards-and-the-garage-view-glance-view-row-view-garage"></a>
@@ -953,7 +997,7 @@ Neu: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | Schlüssel | Zweck |
 | --- | --- |
 | `type` | Immer `custom:bavariandata-card`. |
-| `view` | `charging`, `trips`, `map`, `health`, `efficiency`, `mileage`, `fuel`, `equipment`, `car`, `glance`, `row` oder `garage`. Weglassen für die Übersicht. |
+| `view` | `charging`, `trips`, `map`, `health`, `efficiency`, `mileage`, `fuel`, `equipment`, `car`, `glance`, `row`, `garage` oder `all`. Weglassen für die Übersicht. |
 | `cluster` | `electric`, `status`, `tire`, `usage`, `events`, `basic`, `contract`, `metadata`, `other`, `closures`. Zeigt die Liste einer Datengruppe (oder die besonderen Diagramme für Reifen und Öffnungen). |
 | `device` | Geräte-ID, um ein bestimmtes Fahrzeug festzulegen. Der visuelle Editor listet nur deine Fahrzeuge, nie das Diagnose-Gerät des Kontos (*BMW CarData*); eine Karte, die darauf eingestellt ist, zeigt stattdessen das erste Fahrzeug. |
 | `vin` | FIN, als Alternative zu `device`. |
@@ -974,6 +1018,7 @@ Neu: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | `pictures` | `false` — die Ansicht Ausstattung als reine Liste, ohne die Bilder der Optionen (**Bilder der Optionen zeigen** im visuellen Editor). Weglassen, um sie zu zeigen. |
 | `fuel` | Überschreibt die Tank-Entität (Prozent oder Volumen). |
 | `hub` | `true`: die Übersicht mit den Bereichen darunter (**Bereiche unter der Übersicht**). Siehe [Der Hub](#the-hub-hub-true). |
+| `views` | Mit `view: all`: die Ansichten, die der Umschalter listet, in ihrer Reihenfolge (`overview`, jede große `view:` oder eine Datengruppe wie `tire`). Weglassen für die üblichen des Autos. Siehe [Alle Ansichten](#all-views-view-all). |
 | `navigation_path` | Ein Dashboard-Pfad, den die Karten `glance`, `row` und `garage` beim Antippen öffnen (**Beim Antippen öffnen**). Weglassen, um Ladestand oder Tank des Autos zu öffnen. |
 
 Mit installierter Integration braucht man Entitäts-Überschreibungen selten — die Karte

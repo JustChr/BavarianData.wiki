@@ -25,7 +25,8 @@ resource makes the card *available*; you place it where you want it:
 The card has several **views**. The default is the Overview; set `view:` or
 `cluster:` for another. Use **one card per view** and add several cards to a
 dashboard to show them side by side, or let the Overview open the others as
-rooms in the same card ([the hub](#the-hub-hub-true)). Small sizes for a
+rooms in the same card ([the hub](#the-hub-hub-true)), or put them all behind
+one switcher ([all views](#all-views-view-all)). Small sizes for a
 dashboard's first screen are [further down](#small-cards-and-the-garage-view-glance-view-row-view-garage).
 
 > If the card doesn't show up after an update, **hard-refresh the browser**. If
@@ -35,6 +36,7 @@ dashboard's first screen are [further down](#small-cards-and-the-garage-view-gla
 
 - [Overview](#overview)
 - [The hub](#the-hub-hub-true)
+- [All views](#all-views-view-all)
 - [Small cards and the garage](#small-cards-and-the-garage-view-glance-view-row-view-garage)
 - [Charging history](#charging-history-view-charging)
 - [Battery health](#battery-health-view-health)
@@ -73,7 +75,9 @@ hidden behind *done at*; merely unlocked doesn't, since plenty of cars charge
 unlocked in a garage. Tap the line for the entity behind it, such as the minutes
 left of a charge.
 
-**The bar** is the charge, with the target as a tick. While charging it is blue
+**The bar** is the charge, with the target as a tick. A car that doesn't report
+its target gets no tick: its minimum charge level is a different setting, and
+the card never shows it as the target. While charging it is blue
 and what this charge added is striped (*+21 % since 04:06*); on a drive, what the
 trip used shows faintly (*−6 % this trip*). Otherwise it is green, amber at 40 %
 and below, red at 15 % and below, and says whether the cable is in. Beside the
@@ -460,7 +464,8 @@ percentage stands in for the liters whenever BMW's own are out of date.
 
 The log starts the day you update, so the first figure needs two refuels. It
 spends **no API quota** ([service](Services-Reference#get_fuel_history)).
-Consumption is always in l/100 km, distances follow the car's odometer unit.
+Consumption is in l/100 km, km/l or mpg, as [Configure → Units](Settings-Reference#units)
+says; distances follow the car's odometer unit.
 
 ---
 
@@ -474,7 +479,7 @@ the month's average, amber when more. Tap one for consumption, recuperation and
 the SoC used, to reclassify it, and (for drives recorded with **Record route**
 on) a small map of the route, drawn as a clean line with a start and end marker;
 nothing leaves your browser to draw it. On a petrol or diesel car, or a plug-in
-hybrid, a trip shows its fuel instead: the litres used, and l/100 km (or mpg)
+hybrid, a trip shows its fuel instead: the liters used, and l/100 km (or km/l or mpg)
 for a trip that used 2 litres or more ([fuel per trip](Feature-Trips#fuel-per-trip)).
 
 Above the list a **month in review** sums the distance (with a vs-last-month
@@ -813,6 +818,41 @@ Overview is unchanged, and every `view:` card works on its own as before.
 
 ---
 
+## All views (`view: all`)
+
+One card for every view: a switcher at its top lists the views, and the one
+picked is drawn below it exactly as its own `view:` card would be. Pick
+**All views, with a switcher** in the visual editor, or:
+
+```yaml
+type: custom:bavariandata-card
+view: all
+```
+
+Without a list, the switcher offers the car's usual views: Overview, Charging
+history, Trips, Trip map, Efficiency & range, Battery health, Mileage and Car.
+A petrol or diesel car gets Fuel instead of Charging, Efficiency and Battery
+health, and a plug-in hybrid gets Fuel after Charging. **Views in the switcher**
+picks and orders your own, any of the full views and the data groups:
+
+```yaml
+type: custom:bavariandata-card
+view: all
+views: [overview, trips, map, tire, car]
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/card-all.png" alt="The card with view: all: a switcher at its top reading Overview, and below it the i5's overview, Ready to go at 80 %" width="300" />
+</p>
+
+Each browser remembers the view last picked, so a wall tablet and a phone each
+come back to their own after a reload. The small sizes (glance, one line,
+garage) are not offered: they are cut for a small dashboard slot, and a card
+cannot change its slot when the view changes. Other options in the card, such
+as `device` or `page_size`, apply to every view it shows.
+
+---
+
 ## Small cards and the garage (`view: glance`, `view: row`, `view: garage`)
 
 Three compact cards for a dashboard's first screen. They read the car exactly
@@ -873,7 +913,7 @@ New: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | Key | Purpose |
 | --- | --- |
 | `type` | Always `custom:bavariandata-card`. |
-| `view` | `charging`, `trips`, `map`, `health`, `efficiency`, `mileage`, `fuel`, `equipment`, `car`, `glance`, `row` or `garage`. Omit for the Overview. |
+| `view` | `charging`, `trips`, `map`, `health`, `efficiency`, `mileage`, `fuel`, `equipment`, `car`, `glance`, `row`, `garage` or `all`. Omit for the Overview. |
 | `cluster` | `electric`, `status`, `tire`, `usage`, `events`, `basic`, `contract`, `metadata`, `other`, `closures`. Renders a single-cluster list (or the special tire/closures diagrams). |
 | `device` | Device id, to pin a specific vehicle. The visual editor lists your cars only, never the account's own diagnostics device (*BMW CarData*); a card set to it shows the first car instead. |
 | `vin` | VIN, as an alternative to `device`. |
@@ -894,6 +934,7 @@ New: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | `pictures` | `false` — the Equipment view as a plain list, without the option pictures (**Show option pictures** in the visual editor). Omit to show them. |
 | `fuel` | Override the fuel-tank entity (a percentage or a volume). |
 | `hub` | `true`: the Overview with the rooms under it (**Rooms under the overview**). See [The hub](#the-hub-hub-true). |
+| `views` | With `view: all`: the views the switcher lists, in order (`overview`, any full `view:`, or a data group such as `tire`). Omit for the car's usual ones. See [All views](#all-views-view-all). |
 | `navigation_path` | A dashboard path the `glance`, `row` and `garage` cards open on a tap (**Open on tap**). Omit to open the car's charge or tank. |
 
 With the integration installed, entity overrides are rarely needed — the card
