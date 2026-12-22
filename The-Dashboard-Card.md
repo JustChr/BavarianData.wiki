@@ -286,16 +286,26 @@ the energy and, under it, the cost. Tap a session to expand its **power curve**
 included (where it came from is the *Energy source* line). Below them, **Paid** takes what the charge cost from a receipt, which
 replaces BMW's or the tariff's figure until you **Remove** it
 ([see Entering what a charge cost](Feature-Charging-History-and-Cost#entering-what-a-charge-cost)).
-**CSV** and **Report** buttons export the month you are viewing
+**CSV** and **Report** buttons export the period you are viewing; the **Report**
+is a month's, so it is shown only while a month is
 ([see Export](Feature-Export)).
 
 A charge in progress sits on top while it runs, with what it has added and cost
 so far.
 
-**One month at a time.** As on the trips view, a `‹ August 2026 ›` control under
+**A month, or any period.** As on the trips view, a `‹ August 2026 ›` control under
 the header scopes the figures and the list to one calendar month; page back for
-older sessions. With [`page_size`](#a-page-at-a-time) set, a long month lists its
-charges a page at a time, the same way as the trips view.
+older sessions. Tap the month itself for other periods: **Month**, **Year**,
+**Last 12 months**, **All time**, or **Choose dates** with a from and a to date. The
+arrows step a month or a year; a period of more than about two months charts
+its energy **per month** instead of per day. With [`page_size`](#a-page-at-a-time)
+set, a long list shows its charges a page at a time, the same way as the trips
+view.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-menu.png" alt="The month label opened: Month, Year, Last 12 months, All time and Choose dates, with From and To date fields and a Show button" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Charging history for 2026: the arrows step a year, the kWh charged and the sessions, where the energy came from, and a bar per month; only CSV is offered" width="300" />
+</p>
 
 ```yaml
 type: custom:bavariandata-card
@@ -317,12 +327,17 @@ while Home Assistant restarted, shows as *unattributed*, so *Where it came from*
 adds up to the month's charging.
 
 **Places.** A **Sessions | Places** switch at the top shows, instead of the
-month's sessions, every place the car has charged at: visits, AC or DC, the
-average power and the typical stop. Tap a place for its best visit, minutes per
-10 %, preconditioned vs. not, and the power curves of its latest visits on top of
-each other. With **Remember charging locations** on, a map shows where the places
-are. Places span the whole history, so the month control isn't shown there
+period's sessions, every place the car charged at in the same period: visits and
+the energy charged there, AC or DC, the average power and the typical stop. Pick
+**All time** to see every place it ever charged at. Tap a place for its best
+visit, minutes per 10 %, preconditioned vs. not, and the power curves of its
+latest visits on top of each other. With **Remember charging locations** on, a
+map shows where the places are
 ([see Charging places](Feature-Charging-History-and-Cost#charging-places)).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-places.png" alt="The Places tab for December: Home with 9 visits and 224 kWh, Other places with 1 DC visit and 21.6 kWh" width="300" />
+</p>
 
 With **Configure → Solar & energy sources** set up, a session that could be
 attributed also carries a **☀ 62 % solar** tag, and expanding it adds an
@@ -497,11 +512,14 @@ trips; tap it again for all.
 A **List | Map** switch at the top opens the [trip map](#trip-map-view-map) in
 the same card.
 
-**One month at a time.** A `‹ August 2026 ›` control under the header scopes the
+**A month, or any period.** A `‹ August 2026 ›` control under the header scopes the
 list, the month-in-review and the **CSV** / **Report** buttons to a single
 calendar month. Page back to reach older records — history is kept for two years
 by default ([retention](Settings-Reference#charging-costs--history)), which is far more than any
-one screen should show at once. Forward stops at the current month.
+one screen should show at once. Forward stops at the current month. Tap the
+month for **Year**, **Last 12 months**, **All time** or **Choose dates**, as on the
+charging view: the review then covers that period (with no comparison to the
+month before), and **CSV** exports it; the **Report** is a month's only.
 
 > **Average consumption** is measured from the charging ledger and the odometer,
 > not from the trips, and is labeled **at the battery** or **at the plug**
@@ -754,10 +772,11 @@ view: equipment
 
 It needs **Configure → [Your car](Settings-Reference#your-car) → Picture source** set to
 BMW's configurator, which names the codes in BMW's basic vehicle info; until
-then the card says so. The names are BMW's, in the language BMW's market for
-your car offers: English where it has it, otherwise the market's own (a car
-sold in Germany may list in German). If BMW's data for your market is missing
-your model, another market in the same language fills in.
+then the card says so. The names are BMW's own, in Home Assistant's language
+wherever any BMW market names them in it, otherwise in English, then in your
+car's market's language. An option code means the same in every market, so a
+car imported from another country is named too, and so is an older model that
+BMW's data for your market no longer lists at its build date.
 
 ---
 
@@ -858,6 +877,32 @@ as `device` or `page_size`, apply to every view it shows.
 
 ---
 
+## Switching cars (`car_switch: true`)
+
+With two or more cars, one card can show any of them: turn on **Viewers can
+switch car** in the visual editor, or:
+
+```yaml
+type: custom:bavariandata-card
+view: charging
+car_switch: true
+```
+
+A car picker sits at the top of the card, with every car of the account, and
+the card below it shows the car picked, the same view for each. With
+`view: all` the picker sits beside the view switcher, and the view you are on
+stays when you change car.
+
+The card starts on its own car (`device:`), and each browser remembers the car
+picked last, for every card with the switch: a household member picks their
+car once on their phone. Entity overrides (`soc:`, `image:` and the like) and
+entity tiles name one car's entities, so they apply to the card's own car
+only; another car shows its own. The small sizes (glance, one line, garage)
+have no switch: put one small card per car, or use the garage, which shows
+every car.
+
+---
+
 ## Small cards and the garage (`view: glance`, `view: row`, `view: garage`)
 
 Three compact cards for a dashboard's first screen. They read the car exactly
@@ -940,6 +985,7 @@ New: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | `fuel` | Override the fuel-tank entity (a percentage or a volume). |
 | `hub` | `true`: the Overview with the rooms under it (**Rooms under the overview**). See [The hub](#the-hub-hub-true). |
 | `views` | With `view: all`: the views the switcher lists, in order (`overview`, any full `view:`, or a data group such as `tire`). Omit for the car's usual ones. See [All views](#all-views-view-all). |
+| `car_switch` | `true`: a car picker at the top of the card, with every car of the account (**Viewers can switch car**; offered with two or more cars, not on the small sizes). See [Switching cars](#switching-cars-car_switch-true). |
 | `navigation_path` | A dashboard path the `glance`, `row` and `garage` cards open on a tap (**Open on tap**). Omit to open the car's charge or tank. |
 
 With the integration installed, entity overrides are rarely needed — the card

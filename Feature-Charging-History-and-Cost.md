@@ -93,7 +93,9 @@ cable stays in (solar charging that waits out a long cloud, say), and the runs
 become one session when you unplug ([one plug-in, one session](#one-plug-in-one-session)).
 Pulling the cable ends the session right away. The session ends when charging stopped. When the car reports the charge
 as ended, its end events (`bavariandata_charging_stopped` and the triggers
-built on it) fire at once. A stop short of the target first fires
+built on it) fire 10 seconds later, once the rest of the car's update is in:
+some cars send their final charge level just after the word that the charge
+has ended. A stop short of the target first fires
 *Charging paused* after two minutes; the end events follow once the wait is
 over, up to five minutes later with the cable in
 ([when a charge counts as ended](Feature-Automations#device-triggers)).
@@ -322,11 +324,17 @@ You then get, per vehicle:
 - **Charging Cost (This Month)** and **Charging Cost (Last Session)** — once a
   price source is set.
 - **Charging Cost per 100 km** — additionally needs the odometer (Vehicle status
-  cluster) and two sessions to measure a distance between. Every charge in the
-  month must have a cost: the distance covers every kilometer, so a charge
-  away from home, which has no cost, leaves the month without one. Not on a
-  plug-in hybrid, whose odometer also counts the kilometers driven on fuel
-  ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
+  cluster), the battery level, the battery size, and two charges at least 50 km
+  apart. It counts the same kilometers and the same charges as the month's
+  [consumption](Feature-Efficiency-and-Range): the month's first charge is left
+  out, since the odometer is read when a charge ends and that charge paid for
+  kilometers before the ones counted. A battery emptier at the month's last
+  charge than at its first means the month ran partly on that earlier charge,
+  so the difference is added at the month's price per kWh; fuller, and it is
+  taken off. Every later charge must have a cost: the distance covers every
+  kilometer, so a charge away from home, which has no cost, leaves the month
+  without one. Not on a plug-in hybrid, whose odometer also counts the
+  kilometers driven on fuel ([why](Feature-Efficiency-and-Range#plug-in-hybrids)).
 
 ### Entering what a charge cost
 
@@ -435,7 +443,8 @@ wrong figure until the repaired charges are older than 30 days.
 
 ## Charging places
 
-The card's **Places** tab lists every place the car has charged at, most visited
+The card's **Places** tab lists every place the car has charged at in the period
+the card shows (a month, a year, all time or dates of your own), most visited
 first, built from the recorded sessions. Nothing extra is stored: delete history
 and the places go with it. For each place:
 

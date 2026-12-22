@@ -39,6 +39,12 @@ Every descriptor BMW streams becomes a native entity:
   arrives. Check Control messages that have cleared stay in a **`resolved`**
   attribute (the last ten, newest first), each with `last_reported` and
   `resolved_at`.
+- The **Fault memory** sensor (off by default; enable it in the entity
+  settings) works the same way, for the cars that send one: its state is the
+  number of stored trouble codes and `items` lists them, each as `code` with
+  its `ecu_address`. BMW's own totals ride along as `dtc_count` and
+  `count_ecu_with_errors`. The codes are raw hexadecimal codes meant for a
+  workshop; BMW sends no description with them.
 
 The full field-per-cluster catalogue lives in
 [telematics-fields.md](https://github.com/JustChr/BavarianData/blob/main/docs/reference/telematics-fields.md).
@@ -55,7 +61,7 @@ integration's own translations (so they are named in your language too).
 | **Charging Energy (This Month)** | Monthly charged-energy total. |
 | **Charging Cost (This Month)** | Monthly cost — only once a price source is set. |
 | **Charging Cost (Last Session)** | Cost of the most recent session — only with a price source. Remove the price source and the cost sensors go with it. |
-| **Charging Cost per 100 km** | Needs the odometer and two sessions to measure a distance. Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |
+| **Charging Cost per 100 km** | Needs the odometer, the battery level and size, and two charges at least 50 km apart. Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |
 | **Battery Health** | Learned usable capacity (kWh), with vs-new %, sample count and a capacity-vs-mileage trend. |
 | **Real Range** | How far the car really goes from its current charge (km), from measured consumption and usable capacity — with the car's own prediction and the difference as attributes. Reads `unknown` until your charging history can support a figure; the `status` attribute says why ([details](Feature-Efficiency-and-Range#the-real-range-sensor)). Not created for a [plug-in hybrid](Feature-Efficiency-and-Range#plug-in-hybrids). |
 | **Driving Distance (This Month)** | Monthly distance + business/private/commute split. |
@@ -347,7 +353,7 @@ you installed, or a calculated entity is still waiting for enough data:
 | --- | --- |
 | A BMW field | The car's next report of it. Streamed fields fill in on their own; a lock/unlock in the MyBMW app usually prompts one. **REST-only** fields ([which](Getting-Started-4-Choose-Data#some-fields-never-arrive-on-the-stream)) need the daily refresh or a `fetch_*` service. A field your car doesn't have stays `unknown` for good. |
 | **Real Range** | At least ~50 km driven between two recorded charges, and a battery capacity from the car. Its `status` attribute names the missing one: `not_enough_history` or `no_capacity`. |
-| **Charging Cost per 100 km** | A [price source](Feature-Charging-History-and-Cost#setting-up-cost) and two charges with driving in between. |
+| **Charging Cost per 100 km** | A [price source](Feature-Charging-History-and-Cost#setting-up-cost), the battery size and two charges at least 50 km apart. |
 | **Battery Health** | Not `unknown`: it reads `Learning (n/10)` until it has ten good charges ([why](Feature-Battery-Health)). |
 | **Predicted time to charge target** | A home charge with a wallbox meter bound ([details](Feature-evcc-and-Wallbox-Bridge#time-to-the-charge-target)). |
 

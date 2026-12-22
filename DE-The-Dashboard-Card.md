@@ -311,11 +311,20 @@ angezeigten Monat ([siehe Export](DE-Feature-Export)).
 Eine laufende Ladung steht oben, solange sie läuft, mit dem, was sie bisher
 gebracht und gekostet hat.
 
-**Ein Monat nach dem anderen.** Wie in der Fahrten-Ansicht begrenzt ein Element
+**Ein Monat oder ein beliebiger Zeitraum.** Wie in der Fahrten-Ansicht begrenzt ein Element
 `‹ August 2026 ›` unter der Überschrift Zahlen und Liste auf einen
-Kalendermonat; blättere zurück für ältere Ladevorgänge. Mit
-[`page_size`](#a-page-at-a-time) zeigt ein langer Monat seine Ladevorgänge
-seitenweise, wie die Fahrten-Ansicht.
+Kalendermonat; blättere zurück für ältere Ladevorgänge. Tippe auf den Monat selbst
+für andere Zeiträume: **Monat**, **Jahr**, **Letzte 12 Monate**, **Gesamter Zeitraum**
+oder **Daten wählen** mit einem Von- und einem Bis-Datum. Die Pfeile blättern einen
+Monat oder ein Jahr weiter; ein Zeitraum von mehr als etwa zwei Monaten zeigt die
+Energie **pro Monat** statt pro Tag. **Bericht** gibt es nur für einen Monat, **CSV**
+exportiert jeden Zeitraum. Mit [`page_size`](#a-page-at-a-time) zeigt eine lange
+Liste ihre Ladevorgänge seitenweise, wie die Fahrten-Ansicht.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-menu.png" alt="Die geöffnete Monatsauswahl: Monat, Jahr, Letzte 12 Monate, Gesamter Zeitraum und Daten wählen, mit Von- und Bis-Feld und einer Schaltfläche Anzeigen (Screenshot englisch)" width="300" />
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-year.png" alt="Ladeverlauf für 2026: Die Pfeile blättern ein Jahr, geladene kWh und Ladevorgänge, woher die Energie kam und ein Balken je Monat; nur CSV wird angeboten (Screenshot englisch)" width="300" />
+</p>
 
 ```yaml
 type: custom:bavariandata-card
@@ -337,13 +346,17 @@ die eine Ladung während eines Neustarts von Home Assistant aufgenommen hat, ste
 als *nicht zuordenbar* da, sodass *Woher es kam* die Ladungen des Monats ergibt.
 
 **Orte.** Ein Schalter **Ladevorgänge | Orte** oben zeigt statt der Ladevorgänge
-des Monats jeden Ort, an dem das Auto geladen hat: Besuche, AC oder DC, die
-durchschnittliche Leistung und die typische Standzeit. Tippe auf einen Ort für
-seinen besten Besuch, Minuten je 10 %, vorkonditioniert oder nicht und die
-Leistungskurven seiner letzten Besuche übereinander. Mit **Ladeorte merken** zeigt
-eine Landkarte, wo die Orte liegen. Orte umfassen den ganzen Verlauf, deshalb gibt
-es dort keine Monatsauswahl
+des Zeitraums jeden Ort, an dem das Auto im selben Zeitraum geladen hat: Besuche
+und die dort geladene Energie, AC oder DC, die durchschnittliche Leistung und die
+typische Standzeit. Wähle **Gesamter Zeitraum**, um jeden Ort zu sehen, an dem es je
+geladen hat. Tippe auf einen Ort für seinen besten Besuch, Minuten je 10 %,
+vorkonditioniert oder nicht und die Leistungskurven seiner letzten Besuche
+übereinander. Mit **Ladeorte merken** zeigt eine Landkarte, wo die Orte liegen
 ([siehe Ladeorte](DE-Feature-Charging-History-and-Cost#charging-places)).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JustChr/BavarianData/main/screenshots/bavariandata-card-period-places.png" alt="Der Reiter Orte für Dezember: Zuhause mit 9 Besuchen und 224 kWh, andere Orte mit 1 DC-Besuch und 21,6 kWh (Screenshot englisch)" width="300" />
+</p>
 
 Ist **Konfigurieren → Solar & Energiequellen** eingerichtet, trägt ein zuordenbarer
 Ladevorgang zusätzlich ein Etikett **☀ 62 % Solar**, und aufgeklappt kommt eine Zeile
@@ -538,12 +551,16 @@ antippen für alle.
 Ein Schalter **Liste | Karte** oben öffnet die [Fahrtenkarte](#trip-map-view-map)
 in derselben Karte.
 
-**Ein Monat nach dem anderen.** Ein Element `‹ August 2026 ›` unter der Überschrift
+**Ein Monat oder ein beliebiger Zeitraum.** Ein Element `‹ August 2026 ›` unter der Überschrift
 begrenzt Liste, Monatsübersicht und die Schaltflächen **CSV** / **Bericht** auf einen
 Kalendermonat. Blättere zurück für ältere Datensätze — der Verlauf wird standardmäßig
 zwei Jahre aufbewahrt
 ([Aufbewahrung](DE-Settings-Reference#charging-costs--history)), weit mehr, als ein
-Bildschirm auf einmal zeigen sollte. Vorwärts geht es bis zum aktuellen Monat.
+Bildschirm auf einmal zeigen sollte. Vorwärts geht es bis zum aktuellen Monat. Tippe
+auf den Monat für **Jahr**, **Letzte 12 Monate**, **Gesamter Zeitraum** oder **Daten
+wählen**, wie in der Lade-Ansicht: Die Übersicht umfasst dann diesen Zeitraum (ohne
+Vergleich mit dem Vormonat), und **CSV** exportiert ihn; den **Bericht** gibt es nur
+für einen Monat.
 
 > Der **Durchschnittsverbrauch** wird aus dem Ladeverlauf und dem Kilometerstand
 > gemessen, nicht aus den Fahrten, und ist mit **ab Akku** oder **ab Steckdose**
@@ -815,9 +832,11 @@ view: equipment
 Dafür muss **Konfigurieren → [Dein Auto](DE-Settings-Reference#dein-auto) → Bildquelle**
 auf BMWs Konfigurator stehen, der die Codes aus BMWs Fahrzeug-Basisdaten
 benennt; bis dahin sagt die Karte das. Die Namen sind BMWs eigene, in der
-Sprache, die BMWs Markt für dein Auto anbietet: Englisch, wo es das gibt, sonst
-die Sprache des Marktes. Fehlt dein Modell in BMWs Daten für deinen Markt,
-springt ein anderer Markt mit derselben Sprache ein.
+Sprache von Home Assistant, wo immer ein BMW-Markt sie darin benennt, sonst auf
+Englisch, dann in der Sprache des Marktes deines Autos. Ein Ausstattungscode
+bedeutet in jedem Markt dasselbe, also bekommt auch ein importiertes Auto seine
+Namen, ebenso ein älteres Modell, das BMWs Daten für deinen Markt zu seinem
+Baudatum nicht mehr führen.
 
 ---
 
@@ -933,6 +952,35 @@ gelten für jede Ansicht, die sie zeigt.
 
 ---
 
+## Autos wechseln (`car_switch: true`)
+
+<a id="switching-cars-car_switch-true"></a>
+
+Mit zwei oder mehr Autos kann eine Karte jedes davon zeigen: Im visuellen
+Editor **Betrachter können das Auto wechseln** einschalten, oder:
+
+```yaml
+type: custom:bavariandata-card
+view: charging
+car_switch: true
+```
+
+Oben in der Karte sitzt eine Autoauswahl mit allen Autos des Kontos, und die
+Karte darunter zeigt das gewählte Auto, für jedes dieselbe Ansicht. Mit
+`view: all` sitzt die Auswahl neben dem Ansichts-Umschalter, und die Ansicht,
+in der du bist, bleibt beim Autowechsel.
+
+Die Karte beginnt mit ihrem eigenen Auto (`device:`), und jeder Browser merkt
+sich das zuletzt gewählte Auto, für jede Karte mit der Auswahl: Wer im Haushalt
+sein Auto einmal auf dem Handy wählt, sieht es danach überall. Entity-Overrides
+(`soc:`, `image:` und Ähnliche) und Entity-Kacheln nennen die Entitäten eines
+Autos und gelten deshalb nur für das eigene Auto der Karte; ein anderes Auto
+zeigt seine eigenen. Die kleinen Größen (Kleine Kachel, Eine Zeile, Garage)
+haben keine Auswahl: eine kleine Karte pro Auto, oder die Garage, die jedes Auto
+zeigt.
+
+---
+
 ## Kleine Karten und die Garage (`view: glance`, `view: row`, `view: garage`)
 
 <a id="small-cards-and-the-garage-view-glance-view-row-view-garage"></a>
@@ -1026,6 +1074,7 @@ Neu: `hub: true`, `view: car`, `view: glance`, `view: row`, `view: garage`.
 | `fuel` | Überschreibt die Tank-Entität (Prozent oder Volumen). |
 | `hub` | `true`: die Übersicht mit den Bereichen darunter (**Bereiche unter der Übersicht**). Siehe [Der Hub](#the-hub-hub-true). |
 | `views` | Mit `view: all`: die Ansichten, die der Umschalter listet, in ihrer Reihenfolge (`overview`, jede große `view:` oder eine Datengruppe wie `tire`). Weglassen für die üblichen des Autos. Siehe [Alle Ansichten](#all-views-view-all). |
+| `car_switch` | `true`: oben in der Karte eine Autoauswahl mit allen Autos des Kontos (**Betrachter können das Auto wechseln**; mit zwei oder mehr Autos, nicht bei den kleinen Größen). Siehe [Autos wechseln](#switching-cars-car_switch-true). |
 | `navigation_path` | Ein Dashboard-Pfad, den die Karten `glance`, `row` und `garage` beim Antippen öffnen (**Beim Antippen öffnen**). Weglassen, um Ladestand oder Tank des Autos zu öffnen. |
 
 Mit installierter Integration braucht man Entitäts-Überschreibungen selten — die Karte

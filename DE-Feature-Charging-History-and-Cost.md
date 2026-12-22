@@ -106,7 +106,9 @@ zum Beispiel), und beim Abziehen werden die Abschnitte ein Ladevorgang
 Kabel, endet der Ladevorgang sofort. Er endet zu dem Zeitpunkt, an dem das Laden aufgehört hat.
 Meldet das Auto den Ladevorgang als beendet, kommen seine Ereignisse zum
 Ladeende (`bavariandata_charging_stopped` und die Auslöser, die darauf aufbauen)
-sofort. Hört das Laden unter dem Ziel auf, löst nach zwei Minuten zuerst
+10 Sekunden später, wenn der Rest der Meldung des Autos da ist: Manche Autos
+schicken ihren letzten Ladestand erst kurz nach der Meldung, dass das Laden
+beendet ist. Hört das Laden unter dem Ziel auf, löst nach zwei Minuten zuerst
 *Laden pausiert* aus; die Ereignisse zum Ladeende folgen, wenn die Wartezeit
 vorbei ist, mit steckendem Kabel bis zu fünf Minuten später
 ([wann ein Ladevorgang als beendet gilt](DE-Feature-Automations#geräte-auslöser)).
@@ -364,11 +366,18 @@ Danach bekommst du pro Fahrzeug:
 - **Ladekosten (dieser Monat)** und **Ladekosten (letzter Ladevorgang)** — sobald
   eine Preisquelle gesetzt ist.
 - **Ladekosten pro 100 km** — braucht zusätzlich den Kilometerstand (Datengruppe
-  Fahrzeugstatus) und zwei Ladevorgänge, zwischen denen eine Strecke gemessen
-  werden kann. Jede Ladung des Monats braucht Kosten: Die Strecke umfasst jeden
-  Kilometer, also lässt eine Ladung unterwegs, die keine Kosten hat, den Monat
-  ohne diesen Wert. Nicht bei einem Plug-in-Hybrid, dessen Kilometerstand auch die
-  mit Kraftstoff gefahrenen Kilometer zählt
+  Fahrzeugstatus), den Ladestand, die Batteriegröße und zwei Ladungen, die
+  mindestens 50 km auseinanderliegen. Der Wert zählt dieselben Kilometer und
+  dieselben Ladungen wie der [Verbrauch](DE-Feature-Efficiency-and-Range) des
+  Monats: Die erste Ladung des Monats zählt nicht mit, denn der Kilometerstand
+  wird am Ende einer Ladung gelesen, sie bezahlte also Kilometer vor den
+  gezählten. Ist die Batterie bei der letzten Ladung des Monats leerer als bei
+  der ersten, fuhr der Monat zum Teil mit dieser früheren Ladung; der
+  Unterschied kommt zum Preis pro kWh des Monats dazu, ist sie voller, geht er
+  ab. Jede spätere Ladung braucht Kosten: Die Strecke umfasst jeden Kilometer,
+  also lässt eine Ladung unterwegs, die keine Kosten hat, den Monat ohne diesen
+  Wert. Nicht bei einem Plug-in-Hybrid, dessen Kilometerstand auch die mit
+  Kraftstoff gefahrenen Kilometer zählt
   ([warum](DE-Feature-Efficiency-and-Range#plug-in-hybride)).
 
 ### Eintragen, was eine Ladung gekostet hat
@@ -498,8 +507,9 @@ eines falschen Werts, bis die reparierten Ladungen älter als 30 Tage sind.
 
 ## Ladeorte
 
-Der Reiter **Orte** der Karte listet jeden Ort, an dem das Auto geladen hat, die
-meistbesuchten zuerst, gebildet aus den aufgezeichneten Ladevorgängen. Zusätzlich
+Der Reiter **Orte** der Karte listet jeden Ort, an dem das Auto im gezeigten
+Zeitraum geladen hat (ein Monat, ein Jahr, der gesamte Zeitraum oder eigene Daten),
+die meistbesuchten zuerst, gebildet aus den aufgezeichneten Ladevorgängen. Zusätzlich
 gespeichert wird nichts: Löschst du den Verlauf, verschwinden auch die Orte. Je Ort:
 
 - **Besuche**, die **typische Standzeit** (der Median der Ladedauer dort) und die
